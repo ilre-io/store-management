@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+    Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background-color: #EBE9E0;
+}
+
+/* Custom scrollbar styles */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #E2E0D8;
+  border-radius: 10px;
+}
+
+/* Animation classes */
+.animate-in {
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Select dropdown arrow fix - 隐藏系统默认箭头 */
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 2.5rem;
+}
+
+/* 移动端优化 */
+@media (max-width: 768px) {
+  /* 基础字体调整 */
+  html {
+    font-size: 14px;
+  }
+  
+  /* 确保输入框字体不小于16px，防止iOS缩放 */
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+  
+  /* 触摸目标最小48px（更友好） */
+  button, 
+  [role="button"],
+  input[type="checkbox"],
+  input[type="radio"],
+  select,
+  .touch-target {
+    min-height: 48px;
+    min-width: 48px;
+  }
+  
+  /* 表格横向滚动更流畅 */
+  .custom-scrollbar {
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* 禁用文本选择（按钮上） */
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  /* 移动端卡片内边距优化 */
+  .mobile-card {
+    padding: 1rem !important;
+    border-radius: 1rem !important;
+  }
+  
+  /* 移动端标题字体 */
+  .mobile-title {
+    font-size: 1.25rem !important;
+    line-height: 1.4 !important;
+  }
+  
+  /* 移动端正文字体 */
+  .mobile-text {
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+  }
+  
+  /* 移动端小字 */
+  .mobile-small {
+    font-size: 0.75rem !important;
+  }
+  
+  /* 移动端按钮 */
+  .mobile-btn {
+    padding: 0.75rem 1rem !important;
+    font-size: 0.875rem !important;
+    min-height: 48px !important;
+  }
+  
+  /* 移动端输入框 */
+  .mobile-input {
+    padding: 0.875rem 1rem !important;
+    min-height: 48px !important;
+  }
+  
+  /* 移动端间距 */
+  .mobile-gap {
+    gap: 0.75rem !important;
+  }
+  
+  /* 移动端网格布局 */
+  .mobile-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+  
+  /* 移动端表格优化 */
+  .mobile-table th,
+  .mobile-table td {
+    padding: 0.75rem 0.5rem !important;
+    font-size: 0.8125rem !important;
+  }
+  
+  /* 底部导航安全区域 */
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 80px) !important;
+  }
+}
+
+/* 防止移动端横屏时字体放大 */
+@media screen and (max-device-width: 768px) and (orientation: landscape) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+}
+
+/* 平滑滚动 */
+html {
+  scroll-behavior: smooth;
+}
+
+/* 隐藏滚动条但保留滚动功能 */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 小屏幕手机（iPhone SE等）额外优化 */
+@media (max-width: 375px) {
+  html {
+    font-size: 13px;
+  }
+  
+  .mobile-card {
+    padding: 0.75rem !important;
+  }
+}

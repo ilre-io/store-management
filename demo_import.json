@@ -1,0 +1,224 @@
+{
+  "demos": [
+    {
+      "id": "1745511234567",
+      "model": "iPhone 17 Pro Max",
+      "color": "星宇橙色",
+      "capacity": "256GB",
+      "sn": "LYJ0L2FJK",
+      "warranty": "26.11.9",
+      "price": 9499,
+      "battery": 100,
+      "timestamp": 1745511234567
+    },
+    {
+      "id": "1745511234568",
+      "model": "iPhone 17 Pro Max",
+      "color": "银色",
+      "capacity": "256GB",
+      "sn": "DQD7PR2JGT",
+      "warranty": "27.2.8",
+      "price": 9499,
+      "battery": 100,
+      "timestamp": 1745511234568
+    },
+    {
+      "id": "1745511234569",
+      "model": "iPhone 17 Pro Max",
+      "color": "星宇橙",
+      "capacity": "256GB",
+      "sn": "D9039PN2MX",
+      "warranty": "27.1.15",
+      "price": 9499,
+      "battery": 100,
+      "timestamp": 1745511234569
+    },
+    {
+      "id": "1745511234570",
+      "model": "iPhone 17 Pro Max",
+      "color": "银色",
+      "capacity": "512GB",
+      "sn": "MHGYWD42FK",
+      "warranty": "26.10.12",
+      "price": 11499,
+      "battery": 100,
+      "timestamp": 1745511234570
+    },
+    {
+      "id": "1745511234571",
+      "model": "iPhone 17 Pro Max",
+      "color": "星宇橙",
+      "capacity": "256GB",
+      "sn": "J6G0X7X3PM",
+      "warranty": "26.11.30",
+      "price": 9499,
+      "battery": 100,
+      "timestamp": 1745511234571
+    },
+    {
+      "id": "1745511234572",
+      "model": "iPhone 17 Pro Max",
+      "color": "深蓝色",
+      "capacity": "512GB",
+      "sn": "KXGX7F3W7Y",
+      "warranty": "26.10.19",
+      "price": 11499,
+      "battery": 100,
+      "timestamp": 1745511234572
+    },
+    {
+      "id": "1745511234573",
+      "model": "iPhone 17 Pro Max",
+      "color": "星宇橙色",
+      "capacity": "256GB",
+      "sn": "FHX64F9VT7",
+      "warranty": "27.3.9",
+      "price": 9499,
+      "battery": 100,
+      "timestamp": 1745511234573
+    },
+    {
+      "id": "1745511234574",
+      "model": "iPhone 17 Pro Max",
+      "color": "深蓝色",
+      "capacity": "256GB",
+      "sn": "GV25T7XHF6",
+      "warranty": "27.3.19",
+      "price": 9499,
+      "battery": 100,
+      "timestamp": 1745511234574
+    },
+    {
+      "id": "1745511234575",
+      "model": "iPhone 17",
+      "color": "白色",
+      "capacity": "256GB",
+      "sn": "j63flwq46t",
+      "warranty": "27.1.23",
+      "price": 5499,
+      "battery": 100,
+      "timestamp": 1745511234575
+    },
+    {
+      "id": "1745511234576",
+      "model": "iPhone 16 Pro Max",
+      "color": "白色钛金属",
+      "capacity": "256GB",
+      "sn": "JRP42TVXM0",
+      "warranty": "-",
+      "price": 8599,
+      "battery": 93,
+      "timestamp": 1745511234576
+    },
+    {
+      "id": "1745511234577",
+      "model": "iPhone 16 Pro Max",
+      "color": "沙漠色钛金属",
+      "capacity": "512GB",
+      "sn": "CWW7FV3TJJ",
+      "warranty": "-",
+      "price": 10499,
+      "battery": 94,
+      "timestamp": 1745511234577
+    },
+    {
+      "id": "1745511234578",
+      "model": "iPhone 16 Pro Max",
+      "color": "金色",
+      "capacity": "256GB",
+      "sn": "Kt9m9kjwhn",
+      "warranty": "-",
+      "price": 8599,
+      "battery": 100,
+      "timestamp": 1745511234578
+    },
+    {
+      "id": "1745511234579",
+      "model": "iPhone 16",
+      "color": "白色",
+      "capacity": "256GB",
+      "sn": "QC3QX14V4H",
+      "warranty": "-",
+      "price": 4999,
+      "battery": 90,
+      "timestamp": 1745511234579
+    },
+    {
+      "id": "1745511234580",
+      "model": "iPhone 15 Pro Max",
+      "color": "蓝色",
+      "capacity": "256GB",
+      "sn": "M570H4DKX3",
+      "warranty": "-",
+      "price": 6599,
+      "battery": 88,
+      "timestamp": 1745511234580
+    },
+    {
+      "id": "1745511234581",
+      "model": "iPhone 15 Pro",
+      "color": "原色钛金属",
+      "capacity": "256GB",
+      "sn": "J6FFYK93GT",
+      "warranty": "-",
+      "price": 5999,
+      "battery": 88,
+      "timestamp": 1745511234581
+    },
+    {
+      "id": "1745511234582",
+      "model": "iPhone 13 Pro Max",
+      "color": "白色钛金属",
+      "capacity": "-",
+      "sn": "2MR",
+      "warranty": "-",
+      "price": 4999,
+      "battery": 85,
+      "timestamp": 1745511234582
+    },
+    {
+      "id": "1745511234583",
+      "model": "iPhone 12 Pro Max",
+      "color": "金色",
+      "capacity": "-",
+      "sn": "D5G",
+      "warranty": "-",
+      "price": 2999,
+      "battery": 82,
+      "timestamp": 1745511234583
+    },
+    {
+      "id": "1745511234584",
+      "model": "iPhone 16 Pro Max",
+      "color": "金",
+      "capacity": "256GB",
+      "sn": "L544YC4L12",
+      "warranty": "-",
+      "price": 8599,
+      "battery": 100,
+      "timestamp": 1745511234584
+    },
+    {
+      "id": "1745511234585",
+      "model": "iPhone 16 Pro Max",
+      "color": "黑",
+      "capacity": "256GB",
+      "sn": "MT62P3QCYW",
+      "warranty": "-",
+      "price": 8599,
+      "battery": 100,
+      "timestamp": 1745511234585
+    },
+    {
+      "id": "1745511234586",
+      "model": "iPhone 16 Pro Max",
+      "color": "原色",
+      "capacity": "256GB",
+      "sn": "JLQJ9DY7K1",
+      "warranty": "-",
+      "price": 8599,
+      "battery": 100,
+      "timestamp": 1745511234586
+    }
+  ]
+}

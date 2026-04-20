@@ -1,0 +1,744 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { initializeApp } from 'firebase/app';
+import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from 'firebase/auth';
+import { getFirestore, collection, onSnapshot, doc, setDoc, updateDoc, addDoc, deleteDoc } from 'firebase/firestore';
+import { Home, Package, Users, Settings, Sparkles, Plus, CheckCircle2, ChevronDown, Smartphone, Clock, Search, TrendingUp, AlertCircle, Phone, ArrowDownToLine, ArrowUpRight, MonitorSmartphone, Battery, ShieldCheck, Tag, Trash2 } from 'lucide-react';
+
+// ==========================================
+// 1. Firebase 数据库初始化
+// ==========================================
+const firebaseConfig = JSON.parse(__firebase_config);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'apple-store-app';
+
+// 全新机型配置
+const IPHONE_MODELS = ['iPhone 17', 'iPhone 17 Plus', 'iPhone 17 Pro', 'iPhone 17 Pro Max'];
+const IPHONE_COLORS = ['原色钛金属', '黑色钛金属', '白色钛金属', '沙漠色钛金属'];
+const IPHONE_CAPACITIES = ['256GB', '512GB', '1TB'];
+
+// 体验机/二手机扩展机型池 (包含老款)
+const EXTENDED_MODELS = ['iPhone 17 Pro Max', 'iPhone 17 Pro', 'iPhone 17', 'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16', 'iPhone 15 Pro Max', 'iPhone 15 Pro', 'iPhone 13 Pro Max', 'iPhone 12 Pro Max'];
+const EXTENDED_COLORS = ['原色钛金属', '黑色钛金属', '白色钛金属', '沙漠色钛金属', '银色', '星宇橙', '深蓝色', '金色', '黑'];
+const EXTENDED_CAPACITIES = ['128GB', '256GB', '512GB', '1TB', '-'];
+
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [stockList, setStockList] = useState([]);
+  const [salesList, setSalesList] = useState([]);
+  const [demoList, setDemoList] = useState([]); // 新增：体验机/二手机列表
+  const [loading, setLoading] = useState(true);
+  
+  // 页面导航状态
+  const [currentTab, setCurrentTab] = useState('dashboard');
+  const [inventoryFilter, setInventoryFilter] = useState('全部'); 
+
+  // 右侧操作面板状态 ('out' = 销售, 'in' = 进货, 'demo' = 录入体验机)
+  const [actionType, setActionType] = useState('out');
+
+  // 全新机表单状态
+  const [customerName, setCustomerName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [selectedModel, setSelectedModel] = useState(IPHONE_MODELS[2]);
+  const [selectedColor, setSelectedColor] = useState(IPHONE_COLORS[3]);
+  const [selectedCapacity, setSelectedCapacity] = useState(IPHONE_CAPACITIES[0]);
+  const [inboundQty, setInboundQty] = useState(1); 
+  
+  // 体验机专属表单状态
+  const [demoModel, setDemoModel] = useState(EXTENDED_MODELS[0]);
+  const [demoColor, setDemoColor] = useState('银色');
+  const [demoCapacity, setDemoCapacity] = useState('256GB');
+  const [demoSN, setDemoSN] = useState('');
+  const [demoWarranty, setDemoWarranty] = useState('');
+  const [demoPrice, setDemoPrice] = useState('');
+  const [demoBattery, setDemoBattery] = useState('100');
+
+  const [aiInput, setAiInput] = useState('');
+  const [toast, setToast] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // ==========================================
+  // 2. 数据获取与监听
+  // ==========================================
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (error) {
+        console.error("Auth error:", error);
+      }
+    };
+    initAuth();
+    const unsubscribe = onAuthStateChanged(auth, setUser);
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+
+    // 监听全新库存
+    const stockRef = collection(db, 'artifacts', appId, 'users', user.uid, 'stock');
+    const unsubStock = onSnapshot(stockRef, (snapshot) => {
+      const stocks = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      if (stocks.length === 0 && !loading) seedInitialStock(user.uid);
+      else setStockList(stocks);
+    });
+
+    // 监听销售记录
+    const salesRef = collection(db, 'artifacts', appId, 'users', user.uid, 'sales');
+    const unsubSales = onSnapshot(salesRef, (snapshot) => {
+      const sales = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      sales.sort((a, b) => b.timestamp - a.timestamp);
+      setSalesList(sales);
+    });
+
+    // 监听体验机/二手机记录
+    const demoRef = collection(db, 'artifacts', appId, 'users', user.uid, 'demophones');
+    const unsubDemo = onSnapshot(demoRef, (snapshot) => {
+      const demos = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      if (demos.length === 0 && !loading) seedInitialDemos(user.uid);
+      else {
+        demos.sort((a, b) => b.timestamp - a.timestamp);
+        setDemoList(demos);
+      }
+      setLoading(false); // 所有监听挂载后再取消loading
+    });
+
+    return () => { unsubStock(); unsubSales(); unsubDemo(); };
+  }, [user, loading]);
+
+  const seedInitialStock = async (uid) => {
+    const batch = [];
+    IPHONE_MODELS.forEach(model => {
+      IPHONE_COLORS.forEach(color => {
+        IPHONE_CAPACITIES.forEach(cap => {
+          const docId = `${model}-${color}-${cap}`.replace(/\s+/g, '-');
+          batch.push(setDoc(doc(db, 'artifacts', appId, 'users', uid, 'stock', docId), {
+            model, color, capacity: cap, quantity: Math.floor(Math.random() * 10)
+          }));
+        });
+      });
+    });
+    await Promise.all(batch);
+  };
+
+  // 写入你的截图中的体验机初始数据
+  const seedInitialDemos = async (uid) => {
+    const mockDemos = [
+      { model: 'iPhone 17 Pro Max', color: '银色', capacity: '256GB', sn: 'DQD7PR2JGT', warranty: '2027.02.08', price: 9499, battery: 100 },
+      { model: 'iPhone 17 Pro Max', color: '深蓝色', capacity: '512GB', sn: 'KXGX7F3W7Y', warranty: '2026.10.19', price: 11499, battery: 100 },
+      { model: 'iPhone 16 Pro Max', color: '白色钛金属', capacity: '256GB', sn: 'JRP42TVXM0', warranty: '已过保', price: 8599, battery: 93 },
+      { model: 'iPhone 15 Pro Max', color: '蓝色', capacity: '256GB', sn: 'M570H4DKX3', warranty: '已过保', price: 6599, battery: 88 },
+      { model: 'iPhone 13 Pro Max', color: '白色钛金属', capacity: '-', sn: '2MRX9...', warranty: '已过保', price: 4999, battery: 82 },
+    ];
+    const batch = mockDemos.map(d => addDoc(collection(db, 'artifacts', appId, 'users', uid, 'demophones'), {
+      ...d, timestamp: Date.now()
+    }));
+    await Promise.all(batch);
+  };
+
+  // ==========================================
+  // 3. 业务逻辑 (出库/入库/录入体验机)
+  // ==========================================
+  const handleAction = async () => {
+    try {
+      if (actionType === 'out') {
+        const docId = `${selectedModel}-${selectedColor}-${selectedCapacity}`.replace(/\s+/g, '-');
+        const stockItem = stockList.find(s => s.id === docId);
+        const currentQty = stockItem ? stockItem.quantity : 0;
+
+        if (!customerName || !phone) return showToast('⚠️ 顾客姓名和电话不能为空！');
+        if (currentQty <= 0) return showToast('❌ 全新机库存不足，无法出库！');
+
+        await addDoc(collection(db, 'artifacts', appId, 'users', user.uid, 'sales'), {
+          customerName, phone, model: selectedModel, color: selectedColor, capacity: selectedCapacity,
+          type: '全新机', timestamp: Date.now(), dateStr: new Date().toLocaleString('zh-CN')
+        });
+        await updateDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'stock', docId), { quantity: currentQty - 1 });
+        showToast('✅ 全新机销售出库成功！');
+        setCustomerName(''); setPhone('');
+
+      } else if (actionType === 'in') {
+        const docId = `${selectedModel}-${selectedColor}-${selectedCapacity}`.replace(/\s+/g, '-');
+        const stockItem = stockList.find(s => s.id === docId);
+        if (inboundQty <= 0) return showToast('⚠️ 入库数量必须大于0');
+        
+        if (stockItem) {
+          await updateDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'stock', docId), { quantity: stockItem.quantity + Number(inboundQty) });
+        } else {
+          await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'stock', docId), {
+            model: selectedModel, color: selectedColor, capacity: selectedCapacity, quantity: Number(inboundQty)
+          });
+        }
+        showToast(`📦 成功入库 ${inboundQty} 台！`);
+        setInboundQty(1);
+
+      } else if (actionType === 'demo') {
+        // --- 录入体验机/二手机逻辑 ---
+        if (!demoSN) return showToast('⚠️ 序列号(SN)不能为空！这是机器的唯一身份！');
+        if (!demoPrice) return showToast('⚠️ 请填写预估售价！');
+
+        await addDoc(collection(db, 'artifacts', appId, 'users', user.uid, 'demophones'), {
+          model: demoModel, color: demoColor, capacity: demoCapacity,
+          sn: demoSN, warranty: demoWarranty || '无保修', price: Number(demoPrice), battery: Number(demoBattery),
+          timestamp: Date.now()
+        });
+        showToast('✅ 体验机/二手机录入成功！');
+        setDemoSN(''); setDemoPrice(''); setDemoWarranty(''); setDemoBattery('100');
+        // 如果当前不在体验机页面，自动跳过去看看
+        if (currentTab !== 'demophones') setCurrentTab('demophones');
+      }
+    } catch (error) {
+      console.error(error);
+      showToast('❌ 系统错误');
+    }
+  };
+
+  const deleteDemoPhone = async (id) => {
+    try {
+      await deleteDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'demophones', id));
+      showToast('🗑️ 已删除该体验机记录');
+    } catch (error) {
+      showToast('❌ 删除失败');
+    }
+  };
+
+  const showToast = (msg) => {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3000);
+  };
+
+  const navigateToInventory = (modelName) => {
+    setInventoryFilter(modelName);
+    setCurrentTab('inventory');
+  };
+
+  // ==========================================
+  // 4. 数据派生
+  // ==========================================
+  const dashboardStats = useMemo(() => {
+    const totalQty = stockList.reduce((acc, curr) => acc + curr.quantity, 0);
+    const lowStockCount = stockList.filter(s => s.quantity < 3).length;
+    const today = new Date().toDateString();
+    const todaySales = salesList.filter(s => new Date(s.timestamp).toDateString() === today).length;
+    const demoCount = demoList.length;
+
+    // --- 全新机数据 ---
+    const stockByModel = IPHONE_MODELS.map(model => {
+      const qty = stockList.filter(s => s.model === model).reduce((acc, curr) => acc + curr.quantity, 0);
+      return { model, qty, percentage: totalQty ? Math.round((qty / totalQty) * 100) : 0 };
+    });
+
+    // --- 体验机/二手机数据 (新增分析) ---
+    const demoTotalValue = demoList.reduce((acc, curr) => acc + (Number(curr.price) || 0), 0);
+    
+    const batExcellent = demoList.filter(d => d.battery >= 95).length;
+    const batGood = demoList.filter(d => d.battery >= 85 && d.battery < 95).length;
+    const batWarning = demoList.filter(d => d.battery < 85).length;
+    
+    const warrantyOut = demoList.filter(d => d.warranty.includes('过保')).length;
+    const warrantyIn = demoCount - warrantyOut;
+
+    return { 
+      totalQty, lowStockCount, todaySales, demoCount, stockByModel,
+      demoTotalValue, 
+      demoBatteryStats: { excellent: batExcellent, good: batGood, warning: batWarning },
+      demoWarrantyStats: { in: warrantyIn, out: warrantyOut }
+    };
+  }, [stockList, salesList, demoList]);
+
+  const getStockQty = (model, color, capacity) => {
+    const item = stockList.find(s => s.model === model && s.color === color && s.capacity === capacity);
+    return item ? item.quantity : 0;
+  };
+
+  // 动态生成机型的果冻色标签样式 (直观区分代际)
+  const getModelBadgeStyle = (model) => {
+    if (model.includes('17')) return 'bg-blue-100 text-blue-700 border border-blue-200';
+    if (model.includes('16')) return 'bg-amber-100 text-amber-700 border border-amber-200';
+    if (model.includes('15')) return 'bg-purple-100 text-purple-700 border border-purple-200';
+    if (model.includes('13') || model.includes('14')) return 'bg-emerald-100 text-emerald-700 border border-emerald-200';
+    return 'bg-gray-100 text-gray-700 border border-gray-200';
+  };
+
+  // ==========================================
+  // 5. 视图渲染函数
+  // ==========================================
+  const NavItem = ({ id, icon: Icon, label }) => {
+    const isActive = currentTab === id;
+    return (
+      <div onClick={() => setCurrentTab(id)}
+        className={`flex md:flex-col items-center justify-center p-3 rounded-2xl md:rounded-full cursor-pointer transition-all duration-300 ${
+          isActive ? 'bg-[#2D2D2D] text-[#F6D048] shadow-md' : 'text-gray-400 hover:text-gray-800 hover:bg-gray-100'
+        }`} title={label}
+      >
+        <Icon size={24} />
+        <span className="md:hidden ml-2 font-medium">{label}</span>
+      </div>
+    );
+  };
+
+  const renderDashboard = () => (
+    <div className="flex flex-col gap-6 animate-in fade-in duration-500">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div className="bg-white rounded-3xl p-6 shadow-sm flex items-center justify-between border border-white hover:border-gray-100 cursor-pointer" onClick={() => navigateToInventory('全部')}>
+          <div>
+            <p className="text-gray-500 text-sm font-medium">全新机库存</p>
+            <h3 className="text-3xl font-black text-[#1A1A1A] mt-2">{dashboardStats.totalQty}<span className="text-sm font-normal text-gray-400 ml-1">台</span></h3>
+          </div>
+          <div className="w-12 h-12 bg-[#EBE9E0] rounded-full flex items-center justify-center text-gray-600"><Package size={24} /></div>
+        </div>
+        <div className="bg-white rounded-3xl p-6 shadow-sm flex items-center justify-between border border-white cursor-pointer hover:border-gray-100" onClick={() => setCurrentTab('demophones')}>
+          <div>
+            <p className="text-gray-500 text-sm font-medium">体验机/二手机</p>
+            <h3 className="text-3xl font-black text-[#1A1A1A] mt-2">{dashboardStats.demoCount}<span className="text-sm font-normal text-gray-400 ml-1">台</span></h3>
+          </div>
+          <div className="w-12 h-12 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-500"><MonitorSmartphone size={24} /></div>
+        </div>
+        <div className="bg-white rounded-3xl p-6 shadow-sm flex items-center justify-between border border-white">
+          <div>
+            <p className="text-gray-500 text-sm font-medium">今日出库</p>
+            <h3 className="text-3xl font-black text-[#1A1A1A] mt-2">{dashboardStats.todaySales}<span className="text-sm font-normal text-gray-400 ml-1">台</span></h3>
+          </div>
+          <div className="w-12 h-12 bg-green-50 rounded-full flex items-center justify-center text-green-600"><TrendingUp size={24} /></div>
+        </div>
+        <div className="bg-white rounded-3xl p-6 shadow-sm flex items-center justify-between border border-white cursor-pointer hover:border-red-100" onClick={() => navigateToInventory('全部')}>
+          <div>
+            <p className="text-gray-500 text-sm font-medium">库存预警</p>
+            <h3 className="text-3xl font-black text-red-500 mt-2">{dashboardStats.lowStockCount}<span className="text-sm font-normal text-gray-400 ml-1">款不足</span></h3>
+          </div>
+          <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center text-red-500"><AlertCircle size={24} /></div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* 左侧：全新机水位看板 */}
+        <div className="bg-white rounded-[2rem] p-8 shadow-sm relative overflow-hidden flex flex-col">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-[#F6D048] rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none"></div>
+          <h2 className="text-xl font-bold mb-8 relative z-10 flex items-center gap-2">
+            <Package className="text-[#F6D048]"/> 全新机系列水位看板
+          </h2>
+          <div className="space-y-6 relative z-10 flex-1">
+            {dashboardStats.stockByModel.map((item, idx) => (
+              <div key={item.model} className="group cursor-pointer hover:bg-gray-50 p-3 -mx-3 rounded-xl transition-colors" onClick={() => navigateToInventory(item.model)}>
+                <div className="flex justify-between text-sm mb-2 items-center">
+                  <span className="font-semibold text-gray-700 group-hover:text-black flex items-center gap-1">
+                    {item.model} <ArrowUpRight size={14} className="opacity-0 group-hover:opacity-100 transition-opacity text-[#F6D048]"/>
+                  </span>
+                  <span className="text-gray-500">{item.qty} 台 ({item.percentage}%)</span>
+                </div>
+                <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+                  <div className="h-full rounded-full transition-all duration-1000 ease-out" style={{ width: `${item.percentage}%`, backgroundColor: idx === 2 ? '#F6D048' : idx === 3 ? '#FF8C69' : '#2D2D2D' }}></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* 右侧：体验机/二手机资产看板 */}
+        <div className="bg-white rounded-[2rem] p-8 shadow-sm relative overflow-hidden flex flex-col">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10 pointer-events-none"></div>
+          <h2 className="text-xl font-bold mb-8 relative z-10 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <MonitorSmartphone className="text-indigo-500"/> 体验机/二手资产分布
+            </div>
+            <div className="text-right">
+              <p className="text-xs text-gray-400 font-normal">总预估资产估值</p>
+              <p className="text-lg font-black text-[#1A1A1A]">¥{dashboardStats.demoTotalValue.toLocaleString()}</p>
+            </div>
+          </h2>
+          
+          <div className="space-y-8 relative z-10 flex-1">
+            {/* 电池健康度分布 */}
+            <div>
+              <div className="flex justify-between text-sm mb-3">
+                <span className="font-bold text-gray-700 flex items-center gap-1"><Battery size={16}/> 电池健康度状况</span>
+              </div>
+              <div className="flex w-full h-4 rounded-full overflow-hidden bg-gray-100 mb-2 gap-0.5">
+                <div className="bg-green-500 transition-all duration-1000" style={{ width: `${dashboardStats.demoCount ? (dashboardStats.demoBatteryStats.excellent / dashboardStats.demoCount * 100) : 0}%` }}></div>
+                <div className="bg-[#F6D048] transition-all duration-1000" style={{ width: `${dashboardStats.demoCount ? (dashboardStats.demoBatteryStats.good / dashboardStats.demoCount * 100) : 0}%` }}></div>
+                <div className="bg-red-500 transition-all duration-1000" style={{ width: `${dashboardStats.demoCount ? (dashboardStats.demoBatteryStats.warning / dashboardStats.demoCount * 100) : 0}%` }}></div>
+              </div>
+              <div className="flex justify-between text-xs text-gray-500">
+                <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-green-500"></div> 极佳(≥95%): {dashboardStats.demoBatteryStats.excellent}台</span>
+                <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-[#F6D048]"></div> 良好(85-94%): {dashboardStats.demoBatteryStats.good}台</span>
+                <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-red-500"></div> 留意(&lt;85%): {dashboardStats.demoBatteryStats.warning}台</span>
+              </div>
+            </div>
+
+            {/* 保修状态分布 */}
+            <div>
+              <div className="flex justify-between text-sm mb-3">
+                <span className="font-bold text-gray-700 flex items-center gap-1"><ShieldCheck size={16}/> 保修期状态占比</span>
+              </div>
+              <div className="flex w-full h-4 rounded-full overflow-hidden bg-gray-100 mb-2 gap-0.5">
+                <div className="bg-blue-400 transition-all duration-1000" style={{ width: `${dashboardStats.demoCount ? (dashboardStats.demoWarrantyStats.in / dashboardStats.demoCount * 100) : 0}%` }}></div>
+                <div className="bg-gray-400 transition-all duration-1000" style={{ width: `${dashboardStats.demoCount ? (dashboardStats.demoWarrantyStats.out / dashboardStats.demoCount * 100) : 0}%` }}></div>
+              </div>
+              <div className="flex justify-between text-xs text-gray-500">
+                <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-blue-400"></div> 官方在保: {dashboardStats.demoWarrantyStats.in}台</span>
+                <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-gray-400"></div> 已过保修: {dashboardStats.demoWarrantyStats.out}台</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderInventory = () => {
+    const displayModels = inventoryFilter === '全部' ? IPHONE_MODELS : [inventoryFilter];
+    return (
+      <div className="bg-[#EBE9E0] flex-1 animate-in fade-in duration-500 flex flex-col gap-6">
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => setInventoryFilter('全部')} className={`px-5 py-2 rounded-full text-sm font-bold transition-all ${inventoryFilter === '全部' ? 'bg-[#2D2D2D] text-white shadow-md' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>全部型号</button>
+          {IPHONE_MODELS.map(m => (
+            <button key={m} onClick={() => setInventoryFilter(m)} className={`px-5 py-2 rounded-full text-sm font-bold transition-all ${inventoryFilter === m ? 'bg-[#2D2D2D] text-white shadow-md' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>{m}</button>
+          ))}
+        </div>
+        <div className="custom-scrollbar max-h-[70vh] overflow-y-auto pr-2 space-y-6 pb-20">
+          {displayModels.map(model => (
+            <div key={model} className="bg-white rounded-[2rem] p-6 shadow-sm">
+              <h3 className="text-xl font-bold text-[#1A1A1A] mb-6 flex items-center gap-2 border-b border-gray-100 pb-4"><Smartphone className="text-[#F6D048]" size={24} /> {model}</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="text-gray-400 bg-gray-50/50 rounded-lg">
+                    <tr>
+                      <th className="py-3 px-4 rounded-l-xl font-medium">颜色 \\ 容量</th>
+                      {IPHONE_CAPACITIES.map(cap => <th key={cap} className="py-3 px-4 font-medium text-center">{cap}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {IPHONE_COLORS.map((color) => (
+                      <tr key={color} className="border-b border-gray-50 last:border-0 hover:bg-[#F8F7F4] transition-colors">
+                        <td className="py-4 px-4 font-medium text-gray-700 flex items-center gap-2">
+                          <div className={`w-3 h-3 rounded-full border border-gray-200 shadow-sm ${color.includes('黑色') ? 'bg-[#3b3b3b]' : color.includes('白色') ? 'bg-[#f4f4f4]' : color.includes('原色') ? 'bg-[#b6b3ab]' : 'bg-[#e5d0ba]'}`}></div>
+                          {color}
+                        </td>
+                        {IPHONE_CAPACITIES.map(cap => {
+                          const qty = getStockQty(model, color, cap);
+                          return (
+                            <td key={cap} className="py-4 px-4 text-center">
+                              <span className={`inline-flex items-center justify-center w-10 h-8 rounded-lg font-bold text-base ${qty < 3 ? 'bg-red-50 text-red-600' : qty === 0 ? 'bg-gray-50 text-gray-300' : 'bg-green-50 text-[#1A1A1A]'}`}>
+                                {qty}
+                              </span>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  // ==========================================
+  // 新增：体验机/二手机渲染视图 (非标品卡片增强列表)
+  // ==========================================
+  const renderDemoPhones = () => {
+    const filteredDemos = demoList.filter(d => 
+      d.model.toLowerCase().includes(searchQuery.toLowerCase()) || 
+      d.sn.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    return (
+      <div className="bg-white rounded-[2rem] p-6 md:p-8 shadow-sm flex-1 flex flex-col animate-in fade-in duration-500">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+          <div>
+            <h2 className="text-2xl font-bold text-[#1A1A1A] flex items-center gap-2">
+              <MonitorSmartphone className="text-indigo-500" /> 体验机 / 二手机库
+            </h2>
+            <p className="text-sm text-gray-500 mt-1">每一台都是非标孤品，支持序列号溯源</p>
+          </div>
+          <div className="flex items-center bg-[#F8F7F4] rounded-full px-4 py-2 w-full md:w-64 border border-gray-100 focus-within:border-indigo-400 transition-colors">
+            <Search size={18} className="text-gray-400 mr-2" />
+            <input type="text" placeholder="搜索型号或 SN 序列号..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="bg-transparent border-none outline-none text-sm w-full" />
+          </div>
+        </div>
+
+        <div className="overflow-x-auto flex-1 custom-scrollbar">
+          <table className="w-full text-left border-collapse min-w-[900px]">
+            <thead>
+              <tr className="text-gray-400 text-sm border-b-2 border-gray-100 bg-gray-50/30">
+                <th className="py-4 px-3 font-medium rounded-tl-xl">手机型号</th>
+                <th className="py-4 px-3 font-medium">配置信息</th>
+                <th className="py-4 px-3 font-medium"><div className="flex items-center gap-1"><Battery size={14}/>电池健康度</div></th>
+                <th className="py-4 px-3 font-medium"><div className="flex items-center gap-1"><ShieldCheck size={14}/>保修与序列号</div></th>
+                <th className="py-4 px-3 font-medium"><div className="flex items-center gap-1"><Tag size={14}/>预估售价</div></th>
+                <th className="py-4 px-3 font-medium text-right rounded-tr-xl">操作</th>
+              </tr>
+            </thead>
+            <tbody className="text-sm">
+              {filteredDemos.map(demo => {
+                // 电池颜色逻辑
+                const batColor = demo.battery >= 95 ? 'bg-green-500' : demo.battery >= 85 ? 'bg-[#F6D048]' : 'bg-red-500';
+                
+                return (
+                  <tr key={demo.id} className="border-b border-gray-50 hover:bg-[#F8F7F4] transition-colors group">
+                    <td className="py-5 px-3">
+                      <span className={`px-3 py-1.5 rounded-full text-xs font-bold ${getModelBadgeStyle(demo.model)}`}>
+                        {demo.model}
+                      </span>
+                    </td>
+                    <td className="py-5 px-3">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-gray-700">{demo.color}</span>
+                        <span className="text-gray-300">|</span>
+                        <span className="bg-gray-100 text-gray-600 px-2 py-0.5 rounded text-xs font-bold">{demo.capacity}</span>
+                      </div>
+                    </td>
+                    <td className="py-5 px-3">
+                      <div className="flex flex-col gap-1 w-32">
+                        <div className="flex justify-between items-center text-xs">
+                          <span className="font-bold text-gray-700">{demo.battery}%</span>
+                          <span className="text-gray-400 scale-90">{demo.battery < 85 ? '需留意' : '良好'}</span>
+                        </div>
+                        <div className="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                          <div className={`h-full rounded-full ${batColor}`} style={{ width: `${demo.battery}%` }}></div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-5 px-3">
+                      <div className="font-mono text-xs font-bold text-[#1A1A1A] bg-gray-100 px-2 py-1 rounded inline-block mb-1 border border-gray-200">
+                        SN: {demo.sn}
+                      </div>
+                      <div className={`text-xs ${demo.warranty.includes('过保') ? 'text-red-400' : 'text-green-600'}`}>
+                        保修: {demo.warranty}
+                      </div>
+                    </td>
+                    <td className="py-5 px-3">
+                      <span className="text-lg font-black text-[#1A1A1A]">¥{demo.price}</span>
+                    </td>
+                    <td className="py-5 px-3 text-right">
+                      <button onClick={() => deleteDemoPhone(demo.id)} className="text-gray-400 hover:text-red-500 p-2 rounded-full hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100" title="删除记录">
+                        <Trash2 size={16} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+              {filteredDemos.length === 0 && (
+                <tr><td colSpan="6" className="py-16 text-center text-gray-400">还没有录入任何体验机哦</td></tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  };
+
+  const renderCustomers = () => {
+    const filteredSales = salesList.filter(s => s.phone.includes(searchQuery) || s.customerName.includes(searchQuery));
+    return (
+      <div className="bg-white rounded-[2rem] p-6 md:p-8 shadow-sm flex-1 flex flex-col animate-in fade-in duration-500">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+          <h2 className="text-2xl font-bold text-[#1A1A1A] flex items-center gap-2"><Users className="text-[#F6D048]" /> 客户CRM记录</h2>
+          <div className="flex items-center bg-[#F8F7F4] rounded-full px-4 py-2 w-full md:w-64 border border-gray-100 focus-within:border-[#F6D048] transition-colors">
+            <Search size={18} className="text-gray-400 mr-2" />
+            <input type="text" placeholder="搜索手机号或姓名..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="bg-transparent border-none outline-none text-sm w-full" />
+          </div>
+        </div>
+        <div className="overflow-x-auto flex-1 custom-scrollbar">
+          <table className="w-full text-left border-collapse min-w-[600px]">
+            <thead>
+              <tr className="text-gray-400 text-sm border-b border-gray-100">
+                <th className="pb-3 font-normal px-2">购买时间</th>
+                <th className="pb-3 font-normal px-2">客户信息</th>
+                <th className="pb-3 font-normal px-2">购买机型</th>
+                <th className="pb-3 font-normal text-right px-2">操作</th>
+              </tr>
+            </thead>
+            <tbody className="text-sm">
+              {filteredSales.map(sale => (
+                <tr key={sale.id} className="border-b border-gray-50 hover:bg-[#F8F7F4] transition-colors">
+                  <td className="py-4 text-gray-500 px-2">{new Date(sale.timestamp).toLocaleString('zh-CN', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})}</td>
+                  <td className="py-4 px-2">
+                    <div className="font-semibold text-gray-800">{sale.customerName}</div>
+                    <div className="text-gray-500 text-xs flex items-center gap-1 mt-0.5"><Phone size={10}/> {sale.phone}</div>
+                  </td>
+                  <td className="py-4 px-2">
+                    <span className="bg-gray-100 text-gray-700 px-2 py-1 rounded text-xs">{sale.model}</span>
+                    <span className="text-gray-500 ml-2">{sale.color} / {sale.capacity}</span>
+                  </td>
+                  <td className="py-4 text-right px-2">
+                    <button className="text-[#F6D048] hover:text-[#d4af37] text-xs font-medium px-3 py-1 border border-[#F6D048] rounded-full">售后追踪</button>
+                  </td>
+                </tr>
+              ))}
+              {filteredSales.length === 0 && <tr><td colSpan="4" className="py-10 text-center text-gray-400">没有找到匹配的记录</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  };
+
+  // ==========================================
+  // 右侧全局操作面板：支持 全新机出入库 & 体验机录入
+  // ==========================================
+  const ActionPanel = () => (
+    <div className="bg-[#1C1C1E] text-white rounded-[2rem] p-6 shadow-xl flex flex-col relative overflow-hidden w-full lg:w-[320px] shrink-0">
+      <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none"><Plus size={100} /></div>
+
+      {/* 核心切换 Tab：三合一 */}
+      <div className="flex bg-[#2C2C2E] rounded-xl p-1 mb-6 relative z-10 flex-wrap gap-1">
+        <button onClick={() => setActionType('out')} className={`flex-1 min-w-[45%] py-2 text-xs font-bold rounded-lg transition-all flex justify-center items-center gap-1 ${actionType === 'out' ? 'bg-[#F6D048] text-black shadow-md' : 'text-gray-400 hover:text-white'}`}>
+          <CheckCircle2 size={14}/> 全新出库
+        </button>
+        <button onClick={() => setActionType('in')} className={`flex-1 min-w-[45%] py-2 text-xs font-bold rounded-lg transition-all flex justify-center items-center gap-1 ${actionType === 'in' ? 'bg-green-500 text-white shadow-md' : 'text-gray-400 hover:text-white'}`}>
+          <ArrowDownToLine size={14}/> 全新进货
+        </button>
+        <button onClick={() => setActionType('demo')} className={`w-full mt-1 py-2 text-xs font-bold rounded-lg transition-all flex justify-center items-center gap-1 ${actionType === 'demo' ? 'bg-indigo-500 text-white shadow-md' : 'bg-black/30 text-gray-400 hover:text-white border border-gray-700'}`}>
+          <MonitorSmartphone size={14}/> 录入体验机/二手机
+        </button>
+      </div>
+
+      <div className="space-y-4 relative z-10 flex-1 overflow-y-auto custom-scrollbar pr-1">
+        
+        {/* 全新机表单 (出库/入库) */}
+        {actionType !== 'demo' && (
+          <>
+            <div className="space-y-3">
+              <label className="text-[10px] text-gray-400 uppercase tracking-wider">选择全新手机型号</label>
+              <select value={selectedModel} onChange={e => setSelectedModel(e.target.value)} className="w-full bg-[#2C2C2E] text-white rounded-xl px-4 py-3 text-sm outline-none appearance-none border border-transparent focus:border-[#F6D048]">
+                {IPHONE_MODELS.map(m => <option key={m}>{m}</option>)}
+              </select>
+              <div className="grid grid-cols-2 gap-3">
+                <select value={selectedColor} onChange={e => setSelectedColor(e.target.value)} className="w-full bg-[#2C2C2E] text-white rounded-xl px-4 py-3 text-sm outline-none appearance-none border border-transparent focus:border-[#F6D048]">
+                  {IPHONE_COLORS.map(c => <option key={c}>{c}</option>)}
+                </select>
+                <select value={selectedCapacity} onChange={e => setSelectedCapacity(e.target.value)} className="w-full bg-[#2C2C2E] text-white rounded-xl px-4 py-3 text-sm outline-none appearance-none border border-transparent focus:border-[#F6D048]">
+                  {IPHONE_CAPACITIES.map(c => <option key={c}>{c}</option>)}
+                </select>
+              </div>
+            </div>
+
+            {actionType === 'out' ? (
+              <div className="space-y-3 pt-4 border-t border-gray-700/50 mt-4">
+                <label className="text-[10px] text-gray-400 uppercase tracking-wider">顾客留存信息</label>
+                <input type="text" placeholder="顾客姓名 (必填)" value={customerName} onChange={e => setCustomerName(e.target.value)} className="w-full bg-[#2C2C2E] text-white rounded-xl px-4 py-3 text-sm focus:ring-1 focus:ring-[#F6D048] outline-none" />
+                <input type="tel" placeholder="手机号码 (必填)" value={phone} onChange={e => setPhone(e.target.value)} className="w-full bg-[#2C2C2E] text-white rounded-xl px-4 py-3 text-sm focus:ring-1 focus:ring-[#F6D048] outline-none" />
+              </div>
+            ) : (
+              <div className="space-y-3 pt-4 border-t border-gray-700/50 mt-4">
+                <label className="text-[10px] text-gray-400 uppercase tracking-wider">进货数量</label>
+                <div className="flex items-center bg-[#2C2C2E] rounded-xl px-4 focus-within:ring-1 focus-within:ring-green-500">
+                  <span className="text-gray-400 text-sm">新增数量:</span>
+                  <input type="number" min="1" value={inboundQty} onChange={e => setInboundQty(e.target.value)} className="w-full bg-transparent text-white py-3 text-right text-lg font-bold outline-none" />
+                  <span className="text-gray-400 text-sm ml-2">台</span>
+                </div>
+                <p className="text-[10px] text-gray-500 text-right">该型号当前库存: {getStockQty(selectedModel, selectedColor, selectedCapacity)} 台</p>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* 体验机专属表单 (独立的数据流) */}
+        {actionType === 'demo' && (
+          <div className="space-y-3 animate-in fade-in">
+            <label className="text-[10px] text-gray-400 uppercase tracking-wider">机器基础信息 (支持老款)</label>
+            <select value={demoModel} onChange={e => setDemoModel(e.target.value)} className="w-full bg-[#2C2C2E] text-white rounded-xl px-4 py-2.5 text-sm outline-none appearance-none border border-transparent focus:border-indigo-500">
+              {EXTENDED_MODELS.map(m => <option key={m}>{m}</option>)}
+            </select>
+            <div className="grid grid-cols-2 gap-3">
+              <select value={demoColor} onChange={e => setDemoColor(e.target.value)} className="w-full bg-[#2C2C2E] text-white rounded-xl px-4 py-2.5 text-sm outline-none appearance-none border border-transparent focus:border-indigo-500">
+                {EXTENDED_COLORS.map(c => <option key={c}>{c}</option>)}
+              </select>
+              <select value={demoCapacity} onChange={e => setDemoCapacity(e.target.value)} className="w-full bg-[#2C2C2E] text-white rounded-xl px-4 py-2.5 text-sm outline-none appearance-none border border-transparent focus:border-indigo-500">
+                {EXTENDED_CAPACITIES.map(c => <option key={c}>{c}</option>)}
+              </select>
+            </div>
+
+            <div className="pt-2 border-t border-gray-700/50 mt-2 space-y-3">
+              <label className="text-[10px] text-gray-400 uppercase tracking-wider text-indigo-400">非标属性 (核心资产)</label>
+              <input type="text" placeholder="序列号 / SN码 (必填)" value={demoSN} onChange={e => setDemoSN(e.target.value.toUpperCase())} className="w-full bg-[#2C2C2E] text-white rounded-xl px-4 py-2.5 text-sm font-mono focus:ring-1 focus:ring-indigo-500 outline-none placeholder-gray-500" />
+              
+              <div className="flex items-center bg-[#2C2C2E] rounded-xl px-4 focus-within:ring-1 focus-within:ring-indigo-500">
+                <Battery size={16} className="text-gray-400 mr-2"/>
+                <input type="number" max="100" min="1" placeholder="电池健康度 (%)" value={demoBattery} onChange={e => setDemoBattery(e.target.value)} className="w-full bg-transparent text-white py-2.5 text-sm outline-none" />
+                <span className="text-gray-400 text-sm">%</span>
+              </div>
+
+              <input type="text" placeholder="保修情况 (如: 2027.02.08 或 已过保)" value={demoWarranty} onChange={e => setDemoWarranty(e.target.value)} className="w-full bg-[#2C2C2E] text-white rounded-xl px-4 py-2.5 text-sm focus:ring-1 focus:ring-indigo-500 outline-none placeholder-gray-500" />
+              
+              <div className="flex items-center bg-[#2C2C2E] rounded-xl px-4 focus-within:ring-1 focus-within:ring-indigo-500">
+                <span className="text-[#F6D048] font-bold mr-2">¥</span>
+                <input type="number" placeholder="预估售价 (必填)" value={demoPrice} onChange={e => setDemoPrice(e.target.value)} className="w-full bg-transparent text-white py-2.5 text-sm outline-none font-bold" />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <button onClick={handleAction} className={`mt-6 w-full font-bold py-3.5 rounded-xl transition-all shadow-lg text-sm shrink-0 ${
+        actionType === 'out' ? 'bg-[#F6D048] hover:bg-[#e0bb37] text-black shadow-[0_0_15px_rgba(246,208,72,0.3)]' : 
+        actionType === 'in' ? 'bg-green-500 hover:bg-green-600 text-white shadow-[0_0_15px_rgba(34,197,94,0.3)]' : 
+        'bg-indigo-500 hover:bg-indigo-600 text-white shadow-[0_0_15px_rgba(99,102,241,0.3)]'
+      }`}>
+        {actionType === 'out' ? '确认扣减全新库存' : actionType === 'in' ? '确认增加全新库存' : '保存体验机档案'}
+      </button>
+    </div>
+  );
+
+  if (loading) return <div className="min-h-screen bg-[#F5F4F0] flex items-center justify-center text-gray-500">连接云端数据中...</div>;
+
+  return (
+    <div className="min-h-screen bg-[#EBE9E0] text-[#2D2D2D] font-sans flex flex-col md:flex-row p-2 md:p-4 lg:p-6 gap-6">
+      {toast && <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-[#2D2D2D] text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-2 animate-bounce">{toast}</div>}
+
+      {/* 侧边导航 */}
+      <nav className="w-full md:w-20 bg-white rounded-3xl md:rounded-[2rem] shadow-sm flex flex-row md:flex-col items-center justify-around md:justify-start py-3 md:py-8 px-4 md:px-0 md:gap-6 z-10 shrink-0">
+        <NavItem id="dashboard" icon={Home} label="首页" />
+        <NavItem id="inventory" icon={Package} label="全新库存" />
+        <NavItem id="demophones" icon={MonitorSmartphone} label="体验机" />
+        <NavItem id="customers" icon={Users} label="客户CRM" />
+      </nav>
+
+      {/* 主内容区 & 右侧操作面板 */}
+      <div className="flex-1 flex flex-col lg:flex-row gap-6 min-w-0">
+        <main className="flex-1 flex flex-col gap-6 min-w-0">
+          <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shrink-0">
+            <div>
+              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#1A1A1A]">
+                {currentTab === 'dashboard' ? '门店数据中心' : currentTab === 'inventory' ? '全新机矩阵管理' : currentTab === 'demophones' ? '非标孤品管理' : '客户关系管理'}
+              </h1>
+              <p className="text-gray-500 mt-1 text-sm">{new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}</p>
+            </div>
+            <div className="w-full sm:w-[350px] bg-white rounded-full px-4 py-2 flex items-center shadow-sm border border-white/40 focus-within:ring-2 focus-within:ring-[#F6D048] transition-all">
+              <Sparkles size={18} className="text-[#F6D048] shrink-0 mr-2" />
+              <input type="text" placeholder="AI 随时记: '张三拿了台17Pro...'" className="flex-1 bg-transparent border-none outline-none text-xs md:text-sm placeholder-gray-400 w-full" value={aiInput} onChange={(e) => setAiInput(e.target.value)} />
+            </div>
+          </header>
+
+          <div className="flex-1 flex flex-col min-h-0">
+            {currentTab === 'dashboard' && renderDashboard()}
+            {currentTab === 'inventory' && renderInventory()}
+            {currentTab === 'demophones' && renderDemoPhones()}
+            {currentTab === 'customers' && renderCustomers()}
+          </div>
+        </main>
+
+        {/* 仅在非首页时显示右侧操作面板 */}
+        {currentTab !== 'dashboard' && <ActionPanel />}
+      </div>
+
+      <style dangerouslySetInnerHTML={{__html: `
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #E2E0D8; border-radius: 10px; }
+        .animate-in { animation: fadeIn 0.3s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+      `}} />
+    </div>
+  );
+}

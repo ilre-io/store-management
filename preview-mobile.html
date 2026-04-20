@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>移动端预览 - 门店网页</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* 顶部工具栏 */
+    .toolbar {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(20px);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .toolbar-title {
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .toolbar-title svg {
+      width: 20px;
+      height: 20px;
+    }
+    
+    .device-selector {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    
+    .device-btn {
+      padding: 8px 16px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.8);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    
+    .device-btn:hover {
+      background: rgba(255,255,255,0.2);
+    }
+    
+    .device-btn.active {
+      background: #F6D048;
+      color: #1a1a1a;
+      border-color: #F6D048;
+    }
+    
+    .toolbar-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    
+    .action-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .action-btn.primary {
+      background: #F6D048;
+      color: #1a1a1a;
+    }
+    
+    .action-btn.primary:hover {
+      background: #e5c044;
+    }
+    
+    .action-btn.secondary {
+      background: rgba(255,255,255,0.1);
+      color: white;
+    }
+    
+    .action-btn.secondary:hover {
+      background: rgba(255,255,255,0.2);
+    }
+    
+    .action-btn.danger {
+      background: rgba(239,68,68,0.2);
+      color: #ef4444;
+    }
+    
+    .action-btn.danger:hover {
+      background: rgba(239,68,68,0.3);
+    }
+    
+    /* 主内容区 */
+    .main-content {
+      flex: 1;
+      display: flex;
+      padding: 40px;
+      gap: 40px;
+      overflow: hidden;
+    }
+    
+    /* 手机容器 */
+    .phone-container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    
+    /* 手机外壳 */
+    .phone-frame {
+      background: #1a1a1a;
+      border-radius: 50px;
+      padding: 12px;
+      box-shadow: 
+        0 0 0 2px #333,
+        0 25px 50px -12px rgba(0,0,0,0.8),
+        0 0 100px rgba(0,0,0,0.3);
+      position: relative;
+      transition: all 0.3s ease;
+    }
+    
+    /* 刘海 */
+    .notch {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 30px;
+      background: #1a1a1a;
+      border-radius: 0 0 20px 20px;
+      z-index: 10;
+    }
+    
+    /* 屏幕 */
+    .phone-screen {
+      background: white;
+      border-radius: 40px;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .phone-screen iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    
+    /* 点击捕获层 */
+    .click-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 50;
+      display: none;
+      cursor: crosshair;
+    }
+    
+    .click-overlay.active {
+      display: block;
+    }
+    
+    /* 尺寸类 */
+    .phone-frame.iphone-14-pro {
+      width: 393px;
+      height: 852px;
+    }
+    
+    .phone-frame.iphone-14-pro .phone-screen {
+      width: 375px;
+      height: 812px;
+    }
+    
+    .phone-frame.iphone-se {
+      width: 375px;
+      height: 667px;
+      border-radius: 40px;
+    }
+    
+    .phone-frame.iphone-se .phone-screen {
+      width: 375px;
+      height: 667px;
+      border-radius: 0;
+    }
+    
+    .phone-frame.iphone-se .notch {
+      display: none;
+    }
+    
+    .phone-frame.android {
+      width: 400px;
+      height: 800px;
+      border-radius: 30px;
+    }
+    
+    .phone-frame.android .phone-screen {
+      width: 400px;
+      height: 800px;
+      border-radius: 20px;
+    }
+    
+    .phone-frame.android .notch {
+      width: 80px;
+      height: 8px;
+      border-radius: 4px;
+      top: 20px;
+    }
+    
+    /* 侧边反馈面板 */
+    .feedback-panel {
+      width: 350px;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    
+    .feedback-header {
+      padding: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .feedback-header h3 {
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .feedback-header p {
+      color: rgba(255,255,255,0.5);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    
+    .feedback-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    
+    .feedback-item {
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1px solid rgba(255,255,255,0.1);
+      position: relative;
+    }
+    
+    .feedback-item.new {
+      border-color: #F6D048;
+      background: rgba(246,208,72,0.1);
+    }
+    
+    .feedback-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    
+    .feedback-tag {
+      background: #F6D048;
+      color: #1a1a1a;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    
+    .feedback-time {
+      color: rgba(255,255,255,0.4);
+      font-size: 12px;
+    }
+    
+    .feedback-content {
+      color: rgba(255,255,255,0.8);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    .feedback-position {
+      color: rgba(255,255,255,0.4);
+      font-size: 12px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .feedback-empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: rgba(255,255,255,0.3);
+    }
+    
+    .feedback-empty svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+    
+    /* 输入框 */
+    .feedback-input-area {
+      padding: 16px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .feedback-input {
+      width: 100%;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: white;
+      font-size: 14px;
+      resize: none;
+      font-family: inherit;
+    }
+    
+    .feedback-input::placeholder {
+      color: rgba(255,255,255,0.4);
+    }
+    
+    .feedback-input:focus {
+      outline: none;
+      border-color: #F6D048;
+    }
+    
+    /* 标记点 */
+    .marker {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: #F6D048;
+      border-radius: 50%;
+      border: 3px solid white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      cursor: pointer;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+      color: #1a1a1a;
+      animation: markerPulse 2s infinite;
+    }
+    
+    @keyframes markerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    
+    .marker:hover {
+      transform: scale(1.2);
+      z-index: 101;
+    }
+    
+    /* 点击模式提示 */
+    .click-mode-hint {
+      position: fixed;
+      top: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #F6D048;
+      color: #1a1a1a;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 14px;
+      box-shadow: 0 4px 20px rgba(246,208,72,0.4);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .click-mode-hint.active {
+      display: flex;
+      animation: slideDown 0.3s ease;
+    }
+    
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+    
+    /* 刷新按钮 */
+    .refresh-indicator {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(20px);
+      padding: 12px 20px;
+      border-radius: 12px;
+      color: rgba(255,255,255,0.6);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    .refresh-indicator.refreshing {
+      color: #F6D048;
+    }
+    
+    .refresh-indicator.refreshing svg {
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    /* 复制按钮 */
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+    
+    .copy-btn:hover {
+      background: rgba(255,255,255,0.2);
+      color: white;
+    }
+    
+    /* 响应式 */
+    @media (max-width: 1200px) {
+      .main-content {
+        flex-direction: column;
+        padding: 20px;
+      }
+      
+      .feedback-panel {
+        width: 100%;
+        max-height: 300px;
+      }
+      
+      .phone-frame.iphone-14-pro {
+        transform: scale(0.8);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 点击模式提示 -->
+  <div class="click-mode-hint" id="clickModeHint">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <circle cx="12" cy="12" r="3" fill="currentColor"/>
+    </svg>
+    点击页面任意位置标记问题
+  </div>
+  
+  <!-- 工具栏 -->
+  <div class="toolbar">
+    <div class="toolbar-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+        <line x1="12" y1="18" x2="12" y2="18"/>
+      </svg>
+      移动端预览
+    </div>
+    
+    <div class="device-selector">
+      <button class="device-btn active" data-device="iphone-14-pro">iPhone 14 Pro</button>
+      <button class="device-btn" data-device="iphone-se">iPhone SE</button>
+      <button class="device-btn" data-device="android">Android</button>
+    </div>
+    
+    <div class="toolbar-actions">
+      <button class="action-btn secondary" id="markBtn" onclick="toggleMarkMode()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        标记问题
+      </button>
+      <button class="action-btn secondary" onclick="refreshPreview()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"/>
+          <polyline points="1 20 1 14 7 14"/>
+          <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+        </svg>
+        刷新
+      </button>
+      <button class="action-btn danger" onclick="clearAllMarks()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+        </svg>
+        清空标记
+      </button>
+      <button class="action-btn primary" onclick="copyFeedback()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+        </svg>
+        复制反馈
+      </button>
+    </div>
+  </div>
+  
+  <!-- 主内容 -->
+  <div class="main-content">
+    <!-- 手机容器 -->
+    <div class="phone-container" id="phoneContainer">
+      <div class="phone-frame iphone-14-pro" id="phoneFrame">
+        <div class="notch"></div>
+        <div class="phone-screen" id="phoneScreen">
+          <iframe src="http://localhost:5173" id="previewFrame"></iframe>
+          <!-- 点击捕获层 -->
+          <div class="click-overlay" id="clickOverlay"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 反馈面板 -->
+    <div class="feedback-panel">
+      <div class="feedback-header">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: #F6D048;">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+          </svg>
+          问题反馈列表
+        </h3>
+        <p>点击"标记问题"后在页面上点击需要修改的位置</p>
+      </div>
+      
+      <div class="feedback-list" id="feedbackList">
+        <div class="feedback-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <p>暂无标记的问题</p>
+          <p style="font-size: 12px; margin-top: 8px;">点击"标记问题"开始反馈</p>
+        </div>
+      </div>
+      
+      <div class="feedback-input-area">
+        <textarea 
+          class="feedback-input" 
+          id="feedbackInput" 
+          rows="3" 
+          placeholder="输入反馈内容，或点击页面标记位置..."
+        ></textarea>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 刷新指示器 -->
+  <div class="refresh-indicator" id="refreshIndicator">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <polyline points="23 4 23 10 17 10"/>
+      <polyline points="1 20 1 14 7 14"/>
+      <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+    </svg>
+    <span id="refreshText">自动刷新中...</span>
+  </div>
+
+  <script>
+    // 全局变量
+    let isMarkMode = false;
+    let markCount = 0;
+    let feedbacks = [];
+    let currentDevice = 'iphone-14-pro';
+    
+    // 设备切换
+    document.querySelectorAll('.device-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        
+        const device = this.dataset.device;
+        const frame = document.getElementById('phoneFrame');
+        
+        frame.className = 'phone-frame ' + device;
+        currentDevice = device;
+        
+        // 清除标记（因为尺寸变了位置会不准）
+        clearAllMarks();
+      });
+    });
+    
+    // 切换标记模式
+    function toggleMarkMode() {
+      isMarkMode = !isMarkMode;
+      const btn = document.getElementById('markBtn');
+      const hint = document.getElementById('clickModeHint');
+      const overlay = document.getElementById('clickOverlay');
+      
+      if (isMarkMode) {
+        btn.classList.add('active');
+        btn.style.background = '#F6D048';
+        btn.style.color = '#1a1a1a';
+        hint.classList.add('active');
+        document.body.style.cursor = 'crosshair';
+        overlay.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+        btn.style.background = '';
+        btn.style.color = '';
+        hint.classList.remove('active');
+        document.body.style.cursor = '';
+        overlay.classList.remove('active');
+      }
+    }
+    
+    // 点击捕获层事件
+    document.getElementById('clickOverlay').addEventListener('click', function(e) {
+      if (!isMarkMode) return;
+      
+      const rect = this.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      
+      // 尝试获取 iframe 中的元素信息
+      let elementInfo = '未知元素';
+      try {
+        const iframe = document.getElementById('previewFrame');
+        const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+        const element = iframeDoc.elementFromPoint(x, y);
+        if (element) {
+          elementInfo = element.tagName.toLowerCase() + 
+            (element.className ? '.' + element.className.split(' ')[0] : '') +
+            (element.id ? '#' + element.id : '');
+        }
+      } catch(err) {
+        // 跨域限制，使用坐标信息
+        elementInfo = `坐标(${Math.round(x)}, ${Math.round(y)})`;
+      }
+      
+      addMark(x, y, elementInfo);
+    });
+    
+    // 添加标记
+    function addMark(x, y, elementInfo) {
+      markCount++;
+      
+      const screen = document.getElementById('phoneScreen');
+      const marker = document.createElement('div');
+      marker.className = 'marker';
+      marker.textContent = markCount;
+      marker.style.left = x + 'px';
+      marker.style.top = y + 'px';
+      marker.dataset.id = markCount;
+      
+      screen.appendChild(marker);
+      
+      // 添加到反馈列表
+      const feedback = {
+        id: markCount,
+        x: x,
+        y: y,
+        element: elementInfo,
+        time: new Date().toLocaleString('zh-CN'),
+        device: currentDevice
+      };
+      feedbacks.push(feedback);
+      
+      updateFeedbackList();
+      
+      // 自动聚焦输入框
+      document.getElementById('feedbackInput').focus();
+      
+      // 提示
+      showToast(`已标记位置 #${markCount}，请在右侧输入反馈内容`);
+    }
+    
+    // 更新反馈列表
+    function updateFeedbackList() {
+      const list = document.getElementById('feedbackList');
+      
+      if (feedbacks.length === 0) {
+        list.innerHTML = `
+          <div class="feedback-empty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <p>暂无标记的问题</p>
+            <p style="font-size: 12px; margin-top: 8px;">点击"标记问题"开始反馈</p>
+          </div>
+        `;
+        return;
+      }
+      
+      list.innerHTML = feedbacks.map(f => `
+        <div class="feedback-item new" data-id="${f.id}">
+          <button class="copy-btn" onclick="copyItem(${f.id})">复制</button>
+          <div class="feedback-item-header">
+            <span class="feedback-tag">#${f.id}</span>
+            <span class="feedback-time">${f.time}</span>
+          </div>
+          <div class="feedback-content" id="content-${f.id}">
+            位置: (${f.x}px, ${f.y}px) | 设备: ${f.device}
+            ${f.element ? `<br>元素: ${f.element}` : ''}
+          </div>
+          <div class="feedback-position">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <circle cx="12" cy="12" r="3" fill="currentColor"/>
+            </svg>
+            坐标: ${f.x}, ${f.y}
+          </div>
+        </div>
+      `).join('');
+    }
+    
+    // 复制单个反馈
+    function copyItem(id) {
+      const content = document.getElementById(`content-${id}`).textContent;
+      navigator.clipboard.writeText(`[标记 #${id}] ${content}`).then(() => {
+        showToast('已复制到剪贴板');
+      });
+    }
+    
+    // 复制所有反馈
+    function copyFeedback() {
+      if (feedbacks.length === 0) {
+        showToast('还没有任何标记');
+        return;
+      }
+      
+      const input = document.getElementById('feedbackInput').value.trim();
+      let text = `移动端预览反馈 (${new Date().toLocaleString('zh-CN')})\n`;
+      text += `设备: ${currentDevice}\n`;
+      text += `===================\n\n`;
+      
+      feedbacks.forEach(f => {
+        text += `[标记 #${f.id}]\n`;
+        text += `- 位置: (${f.x}px, ${f.y}px)\n`;
+        text += `- 设备: ${f.device}\n`;
+        if (f.element) text += `- 元素: ${f.element}\n`;
+        text += `\n`;
+      });
+      
+      if (input) {
+        text += `[补充说明]\n${input}\n`;
+      }
+      
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('所有反馈已复制到剪贴板，可以直接粘贴给AI');
+      });
+    }
+    
+    // 清空所有标记
+    function clearAllMarks() {
+      document.querySelectorAll('.marker').forEach(m => m.remove());
+      feedbacks = [];
+      markCount = 0;
+      updateFeedbackList();
+      showToast('已清空所有标记');
+    }
+    
+    // 刷新预览
+    function refreshPreview() {
+      const indicator = document.getElementById('refreshIndicator');
+      const text = document.getElementById('refreshText');
+      const frame = document.getElementById('previewFrame');
+      
+      indicator.classList.add('refreshing');
+      text.textContent = '正在刷新...';
+      
+      frame.src = frame.src;
+      
+      setTimeout(() => {
+        indicator.classList.remove('refreshing');
+        text.textContent = '自动刷新中...';
+      }, 1000);
+    }
+    
+    // 显示提示
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.style.cssText = `
+        position: fixed;
+        top: 80px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1a1a1a;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 14px;
+        z-index: 10000;
+        animation: slideDown 0.3s ease;
+        border: 1px solid rgba(255,255,255,0.1);
+      `;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+    
+    // 自动刷新（每3秒检测变化）
+    setInterval(() => {
+      // 这里可以添加与开发服务器的 WebSocket 连接
+      // 或者简单的轮询检查
+    }, 3000);
+    
+    // 页面加载完成提示
+    window.addEventListener('load', () => {
+      showToast('移动端预览已加载，点击"标记问题"开始反馈');
+    });
+  </script>
+</body>
+</html>
