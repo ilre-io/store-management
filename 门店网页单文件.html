@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/vite.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库存销售管理（金汇路店）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@supabase/supabase-js@2.103.3"></script>
+    <script src="https://unpkg.com/react@18.2.0/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/lucide-react@0.294.0"></script>
+    <style>
+        @tailwind base;
+        @tailwind components;
+        @tailwind utilities;
+
+        :root {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+                Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            line-height: 1.5;
+            font-weight: 400;
+        }
+
+        body {
+            margin: 0;
+            min-width: 320px;
+            min-height: 100vh;
+            background-color: #EBE9E0;
+        }
+
+        /* Custom scrollbar styles */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+            height: 6px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #E2E0D8;
+            border-radius: 10px;
+        }
+
+        /* Animation classes */
+        .animate-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Select dropdown arrow fix - 隐藏系统默认箭头 */
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            /* 基础字体调整 */
+            html {
+                font-size: 14px;
+            }
+            
+            /* 确保输入框字体不小于16px，防止iOS缩放 */
+            input, textarea, select {
+                font-size: 16px !important;
+            }
+            
+            /* 触摸目标最小48px（更友好） */
+            button, 
+            [role="button"],
+            input[type="checkbox"],
+            input[type="radio"],
+            select,
+            .touch-target {
+                min-height: 48px;
+                min-width: 48px;
+            }
+            
+            /* 表格横向滚动更流畅 */
+            .custom-scrollbar {
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            /* 禁用文本选择（按钮上） */
+            button {
+                -webkit-user-select: none;
+                user-select: none;
+                -webkit-tap-highlight-color: transparent;
+            }
+            
+            /* 移动端卡片内边距优化 */
+            .mobile-card {
+                padding: 1rem !important;
+                border-radius: 1rem !important;
+            }
+            
+            /* 移动端标题字体 */
+            .mobile-title {
+                font-size: 1.25rem !important;
+                line-height: 1.4 !important;
+            }
+            
+            /* 移动端正文字体 */
+            .mobile-text {
+                font-size: 0.875rem !important;
+                line-height: 1.5 !important;
+            }
+            
+            /* 移动端小字 */
+            .mobile-small {
+                font-size: 0.75rem !important;
+            }
+            
+            /* 移动端按钮 */
+            .mobile-btn {
+                padding: 0.75rem 1rem !important;
+                font-size: 0.875rem !important;
+                min-height: 48px !important;
+            }
+            
+            /* 移动端输入框 */
+            .mobile-input {
+                padding: 0.875rem 1rem !important;
+                min-height: 48px !important;
+            }
+            
+            /* 移动端间距 */
+            .mobile-gap {
+                gap: 0.75rem !important;
+            }
+            
+            /* 移动端网格布局 */
+            .mobile-grid-2 {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+            
+            /* 移动端表格优化 */
+            .mobile-table th,
+            .mobile-table td {
+                padding: 0.75rem 0.5rem !important;
+                font-size: 0.8125rem !important;
+            }
+            
+            /* 底部导航安全区域 */
+            .safe-area-bottom {
+                padding-bottom: env(safe-area-inset-bottom, 80px) !important;
+            }
+        }
+
+        /* 防止移动端横屏时字体放大 */
+        @media screen and (max-device-width: 768px) and (orientation: landscape) {
+            html {
+                -webkit-text-size-adjust: 100%;
+            }
+        }
+
+        /* 平滑滚动 */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* 隐藏滚动条但保留滚动功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 小屏幕手机（iPhone SE等）额外优化 */
+        @media (max-width: 375px) {
+            html {
+                font-size: 13px;
+            }
+            
+            .mobile-card {
+                padding: 0.75rem !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script>
+        // Supabase 配置
+        const supabaseUrl = 'https://mkyyvmgqnfrtmsxggdmz.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1reXl2bWdxbmZydG1zeGdnZG16Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1MDMzNTksImV4cCI6MjA5MjA3OTM1OX0.HfrFZbtoagvLRTYSHibN0S8idh-8ogN2AeqQhADQIPw';
+        const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+        // 数据库表名
+        const TABLES = {
+            STOCK: 'stock',
+            SALES: 'sales',
+            DEMOS: 'demos',
+            STOCK_IN: 'stock_in'
+        };
+
+        // 数据库操作类
+        const DB = {
+            // 获取库存数据
+            getStock: async () => {
+                const { data, error } = await supabase.from(TABLES.STOCK).select('*');
+                if (error) throw error;
+                return data || [];
+            },
+            // 获取销售记录
+            getSales: async () => {
+                const { data, error } = await supabase.from(TABLES.SALES).select('*').order('created_at', { ascending: false });
+                if (error) throw error;
+                return data || [];
+            },
+            // 获取体验机
+            getDemos: async () => {
+                const { data, error } = await supabase.from(TABLES.DEMOS).select('*').order('created_at', { ascending: false });
+                if (error) throw error;
+                return data || [];
+            },
+            // 获取入库记录
+            getStockIn: async () => {
+                const { data, error } = await supabase.from(TABLES.STOCK_IN).select('*').order('created_at', { ascending: false });
+                if (error) throw error;
+                return data || [];
+            },
+            // 更新库存
+            updateStock: async (id, updates) => {
+                const { error } = await supabase.from(TABLES.STOCK).update(updates).eq('id', id);
+                if (error) throw error;
+            },
+            // 添加库存记录
+            addStock: async (item) => {
+                const { data, error } = await supabase.from(TABLES.STOCK).insert([item]).select();
+                if (error) throw error;
+                return data[0];
+            },
+            // 添加销售记录
+            addSale: async (item) => {
+                const { data, error } = await supabase.from(TABLES.SALES).insert([item]).select();
+                if (error) throw error;
+                return data[0];
+            },
+            // 更新销售记录
+            updateSale: async (id, updates) => {
+                const { error } = await supabase.from(TABLES.SALES).update(updates).eq('id', id);
+                if (error) throw error;
+            },
+            // 删除销售记录
+            deleteSale: async (id) => {
+                const { error } = await supabase.from(TABLES.SALES).delete().eq('id', id);
+                if (error) throw error;
+            },
+            // 添加体验机
+            addDemo: async (item) => {
+                const { data, error } = await supabase.from(TABLES.DEMOS).insert([item]).select();
+                if (error) throw error;
+                return data[0];
+            },
+            // 删除体验机
+            deleteDemo: async (id) => {
+                const { error } = await supabase.from(TABLES.DEMOS).delete().eq('id', id);
+                if (error) throw error;
+            },
+            // 更新体验机
+            updateDemo: async (id, updates) => {
+                const { error } = await supabase.from(TABLES.DEMOS).update(updates).eq('id', id);
+                if (error) throw error;
+            },
+            // 添加入库记录
+            addStockIn: async (item) => {
+                const { data, error } = await supabase.from(TABLES.STOCK_IN).insert([item]).select();
+                if (error) throw error;
+                return data[0];
+            },
+            // 删除库存记录
+            deleteStock: async (id) => {
+                const { error } = await supabase.from(TABLES.STOCK).delete().eq('id', id);
+                if (error) throw error;
+            },
+            // 导出所有数据（本地备份）
+            export: async () => {
+                const [stock, sales, demos] = await Promise.all([
+                    DB.getStock(),
+                    DB.getSales(),
+                    DB.getDemos()
+                ]);
+                return { stock, sales, demos, exportTime: new Date().toISOString() };
+            }
+        };
+
+        // iPhone 17 系列正确配置 (2025)
+        const IPHONE_17_MODELS = {
+            'iPhone 17': {
+                colors: ['薰衣草紫', '鼠尾草绿', '青雾蓝', '白色', '黑色'],
+                capacities: ['256GB', '512GB', '1TB']
+            },
+            'iPhone 17 Air': {
+                colors: ['深空黑', '云白', '浅金', '天蓝'],
+                capacities: ['256GB', '512GB', '1TB']
+            },
+            'iPhone 17 Pro': {
+                colors: ['银色', '星宇橙', '深蓝色'],
+                capacities: ['256GB', '512GB', '1TB']
+            },
+            'iPhone 17 Pro Max': {
+                colors: ['银色', '星宇橙', '深蓝色'],
+                capacities: ['256GB', '512GB', '1TB', '2TB']
+            }
+        };
+
+        // 默认配置（取所有型号的并集）
+        const DEFAULT_MODELS = Object.keys(IPHONE_17_MODELS);
+        const DEFAULT_COLORS = [...new Set(Object.values(IPHONE_17_MODELS).flatMap(m => m.colors))];
+        const DEFAULT_CAPACITIES = [...new Set(Object.values(IPHONE_17_MODELS).flatMap(m => m.capacities))];
+
+        // 体验机/二手机扩展机型池
+        const EXTENDED_MODELS = ['iPhone 17 Pro Max', 'iPhone 17 Pro', 'iPhone 17 Air', 'iPhone 17', 'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16', 'iPhone 15 Pro Max', 'iPhone 15 Pro', 'iPhone 13 Pro Max', 'iPhone 12 Pro Max'];
+        const EXTENDED_COLORS = [...DEFAULT_COLORS, '原色钛金属', '黑色钛金属', '白色钛金属', '沙漠色钛金属', '金色'];
+        const EXTENDED_CAPACITIES = ['128GB', '256GB', '512GB', '1TB', '2TB', '-'];
+
+        // 型号排序权重函数（数字大的排前面）
+        const getModelWeight = (model) => {
+            const match = model.match(/iPhone\s*(\d+)\s*(Pro\s*Max|Pro|Air|Plus|Mini)?/i);
+            if (!match) return 0;
+            const num = parseInt(match[1]) || 0;
+            const variant = match[2] ? match[2].toLowerCase().replace(/\s/g, '') : '';
+            let variantWeight = 0;
+            if (variant.includes('promax')) variantWeight = 4;
+            else if (variant.includes('pro')) variantWeight = 3;
+            else if (variant.includes('air')) variantWeight = 2.5;
+            else if (variant.includes('plus')) variantWeight = 2;
+            else if (variant.includes('mini')) variantWeight = 1;
+            return num * 10 + variantWeight;
+        };
+
+        // 体验机录入面板组件
+        const DemoInputPanel = ({ 
+            onClose, 
+            onSubmit,
+            demoModel, setDemoModel,
+            demoColor, setDemoColor,
+            demoCapacity, setDemoCapacity,
+            demoSN, setDemoSN,
+            demoBattery, setDemoBattery,
+            demoWarranty, setDemoWarranty,
+            demoPrice, setDemoPrice,
+            demoModels,
+            demoColors,
+            demoCapacities,
+            sortedDemoModels,
+            onOpenConfig
+        }) => {
+            const handleSubmit = async () => {
+                const success = await onSubmit();
+                if (success && onClose) onClose();
+            };
+
+            return React.createElement('div', {
+                className: 'bg-white text-gray-800 rounded-[2rem] p-6 shadow-sm flex flex-col relative overflow-hidden w-full border border-gray-100 max-h-[80vh] overflow-y-auto'
+            }, [
+                React.createElement('div', {
+                    key: 'bg',
+                    className: 'absolute top-0 right-0 p-6 opacity-5 pointer-events-none'
+                }, React.createElement('svg', {
+                    xmlns: 'http://www.w3.org/2000/svg',
+                    width: 100,
+                    height: 100,
+                    viewBox: '0 0 24 24',
+                    fill: 'none',
+                    stroke: '#9CA3AF',
+                    strokeWidth: 2,
+                    strokeLinecap: 'round',
+                    strokeLinejoin: 'round'
+                }, React.createElement('line', {
+                    x1: 12,
+                    y1: 5,
+                    x2: 12,
+                    y2: 19
+                }), React.createElement('line', {
+                    x1: 5,
+                    y1: 12,
+                    x2: 19,
+                    y2: 12
+                }))),
+                React.createElement('h3', {
+                    key: 'title',
+                    className: 'text-lg font-bold mb-4 flex items-center gap-2'
+                }, [
+                    React.createElement('svg', {
+                        key: 'icon',
+                        className: 'text-green-500',
+                        width: 20,
+                        height: 20,
+                        xmlns: 'http://www.w3.org/2000/svg',
+                        fill: 'none',
+                        viewBox: '0 0 24 24',
+                        stroke: 'currentColor',
+                        strokeWidth: 2,
+                        strokeLinecap: 'round',
+                        strokeLinejoin: 'round'
+                    }, [
+                        React.createElement('rect', {
+                            x: 5,
+                            y: 2,
+                            width: 14,
+                            height: 20,
+                            rx: 2,
+                            ry: 2
+                        }),
+                        React.createElement('line', {
+                            x1: 12,
+                            y1: 18,
+                            x2: 12.01,
+                            y2: 18
+                        })
+                    ]),
+                    ' 录入体验机'
+                ]),
+                React.createElement('div', {
+                    key: 'form',
+                    className: 'space-y-4 relative z-10'
+                }, [
+                    React.createElement('div', {
+                        key: 'basic',
+                        className: 'space-y-3'
+                    }, [
+                        React.createElement('div', {
+                            key: 'header',
+                            className: 'flex justify-between items-center'
+                        }, [
+                            React.createElement('label', {
+                                key: 'label',
+                                className: 'text-[10px] text-gray-500 uppercase tracking-wider font-medium'
+                            }, '机器基础信息'),
+                            React.createElement('button', {
+                                key: 'config',
+                                onClick: onOpenConfig,
+                                className: 'text-xs text-green-500 hover:text-green-600 flex items-center gap-1'
+                            }, [
+                                React.createElement('svg', {
+                                    key: 'settings',
+                                    width: 12,
+                                    height: 12,
+                                    xmlns: 'http://www.w3.org/2000/svg',
+                                    fill: 'none',
+                                    viewBox: '0 0 24 24',
+                                    stroke: 'currentColor',
+                                    strokeWidth: 2,
+                                    strokeLinecap: 'round',
+                                    strokeLinejoin: 'round'
+                                }, [
+                                    React.createElement('circle', {
+                                        cx: 12,
+                                        cy: 12,
+                                        r: 3
+                                    }),
+                                    React.createElement('path', {
+                                        d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z'
+                                    })
+                                ]),
+                                ' 管理选项'
+                            ])
+                        ]),
+                        React.createElement('select', {
+                            key: 'model',
+                            value: demoModel,
+                            onChange: e => setDemoModel(e.target.value),
+                            className: 'w-full bg-[#F8F7F4] text-gray-800 rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-green-500 focus:ring-1 focus:ring-green-500'
+                        }, sortedDemoModels.map(m => React.createElement('option', {
+                            key: m,
+                            value: m
+                        }, m))),
+                        React.createElement('div', {
+                            key: 'color-capacity',
+                            className: 'grid grid-cols-2 gap-3'
+                        }, [
+                            React.createElement('select', {
+                                key: 'color',
+                                value: demoColor,
+                                onChange: e => setDemoColor(e.target.value),
+                                className: 'w-full bg-[#F8F7F4] text-gray-800 rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-green-500 focus:ring-1 focus:ring-green-500'
+                            }, demoColors.map(c => React.createElement('option', {
+                                key: c,
+                                value: c
+                            }, c))),
+                            React.createElement('select', {
+                                key: 'capacity',
+                                value: demoCapacity,
+                                onChange: e => setDemoCapacity(e.target.value),
+                                className: 'w-full bg-[#F8F7F4] text-gray-800 rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-green-500 focus:ring-1 focus:ring-green-500'
+                            }, demoCapacities.map(c => React.createElement('option', {
+                                key: c,
+                                value: c
+                            }, c)))
+                        ])
+                    ]),
+                    React.createElement('div', {
+                        key: 'detail',
+                        className: 'space-y-3 pt-4 border-t border-gray-100'
+                    }, [
+                        React.createElement('label', {
+                            key: 'detail-label',
+                            className: 'text-[10px] text-green-500 uppercase tracking-wider font-medium'
+                        }, '详细信息'),
+                        React.createElement('input', {
+                            key: 'sn',
+                            type: 'text',
+                            placeholder: '序列号',
+                            value: demoSN,
+                            onChange: e => setDemoSN(e.target.value.toUpperCase()),
+                            className: 'w-full bg-[#F8F7F4] text-gray-800 rounded-xl px-4 py-3 text-sm font-mono focus:ring-1 focus:ring-green-500 outline-none border border-transparent placeholder-gray-400'
+                        }),
+                        React.createElement('div', {
+                            key: 'battery',
+                            className: 'flex items-center bg-[#F8F7F4] rounded-xl px-4 border border-transparent focus-within:ring-1 focus-within:ring-green-500 focus-within:border-green-500'
+                        }, [
+                            React.createElement('svg', {
+                                key: 'battery-icon',
+                                width: 16,
+                                height: 16,
+                                className: 'text-green-400 mr-2',
+                                xmlns: 'http://www.w3.org/2000/svg',
+                                fill: 'none',
+                                viewBox: '0 0 24 24',
+                                stroke: 'currentColor',
+                                strokeWidth: 2,
+                                strokeLinecap: 'round',
+                                strokeLinejoin: 'round'
+                            }, [
+                                React.createElement('rect', {
+                                    x: 2,
+                                    y: 6,
+                                    width: 20,
+                                    height: 12,
+                                    rx: 2
+                                }),
+                                React.createElement('line', {
+                                    x1: 6,
+                                    y1: 10,
+                                    x2: 6.01,
+                                    y2: 10
+                                })
+                            ]),
+                            React.createElement('input', {
+                                key: 'battery-input',
+                                type: 'number',
+                                max: 100,
+                                min: 1,
+                                placeholder: '电池健康度 (%)',
+                                value: demoBattery,
+                                onChange: e => setDemoBattery(e.target.value),
+                                className: 'w-full bg-transparent text-gray-800 py-3 text-sm outline-none'
+                            }),
+                            React.createElement('span', {
+                                key: 'percent',
+                                className: 'text-green-400 text-sm'
+                            }, '%')
+                        ]),
+                        React.createElement('input', {
+                            key: 'warranty',
+                            type: 'text',
+                            placeholder: '保修情况',
+                            value: demoWarranty,
+                            onChange: e => setDemoWarranty(e.target.value),
+                            className: 'w-full bg-[#F8F7F4] text-gray-800 rounded-xl px-4 py-3 text-sm focus:ring-1 focus:ring-green-500 outline-none border border-transparent placeholder-gray-400'
+                        }),
+                        React.createElement('div', {
+                            key: 'price',
+                            className: 'flex items-center bg-[#F8F7F4] rounded-xl px-4 border border-transparent focus-within:ring-1 focus-within:ring-green-500 focus-within:border-green-500'
+                        }, [
+                            React.createElement('span', {
+                                key: 'currency',
+                                className: 'text-green-500 font-bold mr-2'
+                            }, '¥'),
+                            React.createElement('input', {
+                                key: 'price-input',
+                                type: 'number',
+                                placeholder: '售价',
+                                value: demoPrice,
+                                onChange: e => setDemoPrice(e.target.value),
+                                className: 'w-full bg-transparent text-gray-800 py-3 text-sm outline-none font-bold placeholder-gray-400'
+                            })
+                        ])
+                    ])
+                ]),
+                React.createElement('div', {
+                    key: 'buttons',
+                    className: 'flex gap-3 mt-6'
+                }, [
+                    onClose && React.createElement('button', {
+                        key: 'cancel',
+                        onClick: onClose,
+                        className: 'flex-1 font-bold py-3.5 rounded-xl transition-all text-sm bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }, '取消'),
+                    React.createElement('button', {
+                        key: 'submit',
+                        onClick: handleSubmit,
+                        className: 'flex-1 font-bold py-3.5 rounded-xl transition-all shadow-lg text-sm bg-green-500 hover:bg-green-600 text-white shadow-[0_0_15px_rgba(34,197,94,0.3)]'
+                    }, '保存体验机档案')
+                ])
+            ]);
+        };
+
+        // 主应用组件
+        function App() {
+            const [stockList, setStockList] = React.useState([]);
+            const [salesList, setSalesList] = React.useState([]);
+            const [demoList, setDemoList] = React.useState([]);
+            const [stockInList, setStockInList] = React.useState([]);
+            const [loading, setLoading] = React.useState(true);
+            
+            // 页面导航状态
+            const [currentTab, setCurrentTab] = React.useState('dashboard');
+            const [inventoryFilter, setInventoryFilter] = React.useState('全部');
+
+            // 体验机录入表单状态
+            const [demoModel, setDemoModel] = React.useState(EXTENDED_MODELS[0]);
+            const [demoColor, setDemoColor] = React.useState('银色');
+            const [demoCapacity, setDemoCapacity] = React.useState('256GB');
+            const [demoSN, setDemoSN] = React.useState('');
+            const [demoWarranty, setDemoWarranty] = React.useState('');
+            const [demoPrice, setDemoPrice] = React.useState('');
+            const [demoBattery, setDemoBattery] = React.useState('100');
+
+            const [globalSearch, setGlobalSearch] = React.useState('');
+            const [toast, setToast] = React.useState('');
+            const [searchQuery, setSearchQuery] = React.useState('');
+            
+            // 今日售出编辑弹窗状态
+            const [showTodaySalesEdit, setShowTodaySalesEdit] = React.useState(false);
+            const [manualTodaySales, setManualTodaySales] = React.useState(null); // null 表示使用自动统计
+            
+            // 库存编辑状态
+            const [editingStock, setEditingStock] = React.useState(null);
+            const [editQty, setEditQty] = React.useState('');
+            
+            // 全新机配置状态
+            const [iphoneModels, setIphoneModels] = React.useState(DEFAULT_MODELS);
+            const [iphoneColors, setIphoneColors] = React.useState(DEFAULT_COLORS);
+            const [iphoneCapacities, setIphoneCapacities] = React.useState(DEFAULT_CAPACITIES);
+            
+            // 全新机配置编辑状态
+            const [showConfigPanel, setShowConfigPanel] = React.useState(false);
+            const [newModelName, setNewModelName] = React.useState('');
+            const [newColorName, setNewColorName] = React.useState('');
+            const [newCapacityName, setNewCapacityName] = React.useState('');
+            
+            // 体验机配置状态
+            const [demoModels, setDemoModels] = React.useState(EXTENDED_MODELS);
+            const [demoColors, setDemoColors] = React.useState(EXTENDED_COLORS);
+            const [demoCapacities, setDemoCapacities] = React.useState(EXTENDED_CAPACITIES);
+            
+            // 排序后的体验机型号（用于下拉选择）
+            const sortedDemoModels = React.useMemo(() => {
+                return [...demoModels].sort((a, b) => getModelWeight(b) - getModelWeight(a));
+            }, [demoModels]);
+            
+            // 体验机配置管理弹窗状态
+            const [showDemoConfigPanel, setShowDemoConfigPanel] = React.useState(false);
+            const [newDemoModel, setNewDemoModel] = React.useState('');
+            const [newDemoColor, setNewDemoColor] = React.useState('');
+            const [newDemoCapacity, setNewDemoCapacity] = React.useState('');
+            
+            // 体验机录入弹窗状态
+            const [showDemoInputModal, setShowDemoInputModal] = React.useState(false);
+            
+            // 销售登记弹窗状态
+            const [showSaleModal, setShowSaleModal] = React.useState(false);
+            const [saleType, setSaleType] = React.useState('new');
+            const [saleCustomerName, setSaleCustomerName] = React.useState('');
+            const [salePhone, setSalePhone] = React.useState('');
+            const [saleModel, setSaleModel] = React.useState(DEFAULT_MODELS[0]);
+            const [saleColor, setSaleColor] = React.useState('');
+            const [saleCapacity, setSaleCapacity] = React.useState('');
+            const [selectedDemoId, setSelectedDemoId] = React.useState('');
+            const [showDemoSelector, setShowDemoSelector] = React.useState(false); // 体验机选择弹窗
+            const [selectedDemoModelView, setSelectedDemoModelView] = React.useState(''); // 当前查看的体验机型号
+            const [selectedDemoDetail, setSelectedDemoDetail] = React.useState(null); // 当前查看的体验机详情（弹窗用）
+            const [selectedSaleModelView, setSelectedSaleModelView] = React.useState(''); // 当前查看的客户购买机型
+            const [selectedSaleDetail, setSelectedSaleDetail] = React.useState(null); // 当前查看的客户购买详情（弹窗用）
+            const [selectedSaleTypeView, setSelectedSaleTypeView] = React.useState(''); // 当前查看的销售类型（'全新机'/'体验机'）
+            const [salePrice, setSalePrice] = React.useState('');
+            const [saleNote, setSaleNote] = React.useState('');
+            const [saleDate, setSaleDate] = React.useState('');
+            
+            // 编辑销售记录状态
+            const [editingSaleId, setEditingSaleId] = React.useState(null);
+
+            // 数据获取与初始化
+            React.useEffect(() => {
+                // 从 Supabase 加载数据
+                const loadData = async () => {
+                    try {
+                        // 加载配置
+                        const savedModels = localStorage.getItem('store_config_models');
+                        const savedColors = localStorage.getItem('store_config_colors');
+                        const savedCapacities = localStorage.getItem('store_config_capacities');
+                        
+                        if (savedModels) setIphoneModels(JSON.parse(savedModels));
+                        if (savedColors) setIphoneColors(JSON.parse(savedColors));
+                        if (savedCapacities) setIphoneCapacities(JSON.parse(savedCapacities));
+                        
+                        // 加载体验机配置
+                        const savedDemoModels = localStorage.getItem('demo_config_models');
+                        const savedDemoColors = localStorage.getItem('demo_config_colors');
+                        const savedDemoCapacities = localStorage.getItem('demo_config_capacities');
+                        
+                        if (savedDemoModels) setDemoModels(JSON.parse(savedDemoModels));
+                        if (savedDemoColors) setDemoColors(JSON.parse(savedDemoColors));
+                        if (savedDemoCapacities) setDemoCapacities(JSON.parse(savedDemoCapacities));
+
+                        // 从 Supabase 加载数据
+                        const [stocks, sales, demos, stockIns] = await Promise.all([
+                            DB.getStock(),
+                            DB.getSales(),
+                            DB.getDemos(),
+                            DB.getStockIn()
+                        ]);
+
+                        // 如果是空库存，初始化
+                        if (stocks.length === 0) {
+                            const newStocks = seedInitialStock();
+                            // 批量插入初始库存
+                            for (const stock of newStocks) {
+                                await DB.addStock(stock);
+                            }
+                            setStockList(newStocks);
+                        } else {
+                            setStockList(stocks);
+                        }
+                        
+                        if (demos.length === 0) {
+                            const newDemos = seedInitialDemos();
+                            for (const demo of newDemos) {
+                                await DB.addDemo(demo);
+                            }
+                            setDemoList(newDemos);
+                        } else {
+                            setDemoList(demos);
+                        }
+
+                        setSalesList(sales);
+                        setStockInList(stockIns);
+                        setLoading(false);
+                    } catch (error) {
+                        console.error('加载数据失败:', error);
+                        // 显示具体错误信息，方便排查
+                        const errorMsg = error.message || error.toString();
+                        if (errorMsg.includes('does not exist')) {
+                            showToast('❌ 数据库表未创建，请在 Supabase 执行 SQL');
+                        } else if (errorMsg.includes('network') || errorMsg.includes('fetch')) {
+                            showToast('❌ 网络连接失败，请检查网络');
+                        } else {
+                            showToast('❌ 数据加载失败: ' + errorMsg.substring(0, 50));
+                        }
+                        setLoading(false);
+                    }
+                };
+
+                loadData();
+                
+                // 设置实时订阅（可选）
+                const setupSubscriptions = () => {
+                    // 订阅库存变化
+                    const stockSubscription = supabase
+                        .channel('stock_changes')
+                        .on('postgres_changes', { event: '*', schema: 'public', table: TABLES.STOCK }, () => {
+                            DB.getStock().then(setStockList);
+                        })
+                        .subscribe();
+                        
+                    // 订阅销售记录变化
+                    const salesSubscription = supabase
+                        .channel('sales_changes')
+                        .on('postgres_changes', { event: '*', schema: 'public', table: TABLES.SALES }, () => {
+                            DB.getSales().then(setSalesList);
+                        })
+                        .subscribe();
+                    
+                    return () => {
+                        stockSubscription.unsubscribe();
+                        salesSubscription.unsubscribe();
+                    };
+                };
+                
+                return setupSubscriptions();
+            }, []);
+            
+            // 保存配置到 localStorage
+            const saveConfig = (models, colors, capacities) => {
+                if (models) localStorage.setItem('store_config_models', JSON.stringify(models));
+                if (colors) localStorage.setItem('store_config_colors', JSON.stringify(colors));
+                if (capacities) localStorage.setItem('store_config_capacities', JSON.stringify(capacities));
+            };
+            
+            // 添加新型号
+            const addModel = () => {
+                if (!newModelName.trim()) return showToast('⚠️ 型号名称不能为空');
+                if (iphoneModels.includes(newModelName.trim())) return showToast('⚠️ 该型号已存在');
+                
+                const newModels = [...iphoneModels, newModelName.trim()];
+                setIphoneModels(newModels);
+                saveConfig(newModels, null, null);
+                setNewModelName('');
+                showToast('✅ 型号添加成功！');
+            };
+            
+            // 删除型号
+            const deleteModel = (model) => {
+                if (confirm(`确定要删除型号 "${model}" 吗？\n\n注意：该型号的所有库存数据也会被删除！`)) {
+                    // 删除该型号的所有库存
+                    const stocks = stockList.filter(s => s.model !== model);
+                    setStockList(stocks);
+                    
+                    // 删除型号
+                    const newModels = iphoneModels.filter(m => m !== model);
+                    setIphoneModels(newModels);
+                    saveConfig(newModels, null, null);
+                    
+                    if (inventoryFilter === model) setInventoryFilter('全部');
+                    showToast('🗑️ 型号已删除');
+                }
+            };
+            
+            // 添加新颜色
+            const addColor = () => {
+                if (!newColorName.trim()) return showToast('⚠️ 颜色名称不能为空');
+                if (iphoneColors.includes(newColorName.trim())) return showToast('⚠️ 该颜色已存在');
+                
+                const newColors = [...iphoneColors, newColorName.trim()];
+                setIphoneColors(newColors);
+                saveConfig(null, newColors, null);
+                setNewColorName('');
+                showToast('✅ 颜色添加成功！');
+            };
+            
+            // 删除颜色
+            const deleteColor = (color) => {
+                if (confirm(`确定要删除颜色 "${color}" 吗？\n\n注意：该颜色的所有库存数据也会被删除！`)) {
+                    // 删除该颜色的所有库存
+                    const stocks = stockList.filter(s => s.color !== color);
+                    setStockList(stocks);
+                    
+                    const newColors = iphoneColors.filter(c => c !== color);
+                    setIphoneColors(newColors);
+                    saveConfig(null, newColors, null);
+                    showToast('🗑️ 颜色已删除');
+                }
+            };
+            
+            // 添加新容量
+            const addCapacity = () => {
+                if (!newCapacityName.trim()) return showToast('⚠️ 容量名称不能为空');
+                if (iphoneCapacities.includes(newCapacityName.trim())) return showToast('⚠️ 该容量已存在');
+                
+                const newCapacities = [...iphoneCapacities, newCapacityName.trim()];
+                setIphoneCapacities(newCapacities);
+                saveConfig(null, null, newCapacities);
+                setNewCapacityName('');
+                showToast('✅ 容量添加成功！');
+            };
+            
+            // 删除容量
+            const deleteCapacity = (capacity) => {
+                if (confirm(`确定要删除容量 "${capacity}" 吗？\n\n注意：该容量的所有库存数据也会被删除！`)) {
+                    // 删除该容量的所有库存
+                    const stocks = stockList.filter(s => s.capacity !== capacity);
+                    setStockList(stocks);
+                    
+                    const newCapacities = iphoneCapacities.filter(c => c !== capacity);
+                    setIphoneCapacities(newCapacities);
+                    saveConfig(null, null, newCapacities);
+                    showToast('🗑️ 容量已删除');
+                }
+            };
+            
+            // ========== 体验机配置管理 ==========
+            
+            // 添加体验机型号
+            const addDemoModel = () => {
+                if (!newDemoModel.trim()) return showToast('⚠️ 型号名称不能为空');
+                if (demoModels.includes(newDemoModel.trim())) return showToast('⚠️ 该型号已存在');
+                
+                const newModels = [...demoModels, newDemoModel.trim()].sort((a, b) => {
+                    // 简单的排序：数字大的排前面
+                    const numA = parseInt(a.match(/\d+/)?.[0] || 0);
+                    const numB = parseInt(b.match(/\d+/)?.[0] || 0);
+                    return numB - numA;
+                });
+                setDemoModels(newModels);
+                localStorage.setItem('demo_config_models', JSON.stringify(newModels));
+                setNewDemoModel('');
+                showToast('✅ 体验机型号添加成功！');
+            };
+            
+            // 删除体验机型号
+            const deleteDemoModel = (model) => {
+                if (confirm(`确定要删除体验机型号 "${model}" 吗？`)) {
+                    const newModels = demoModels.filter(m => m !== model);
+                    setDemoModels(newModels);
+                    localStorage.setItem('demo_config_models', JSON.stringify(newModels));
+                    showToast('🗑️ 型号已删除');
+                }
+            };
+            
+            // 添加体验机颜色
+            const addDemoColor = () => {
+                if (!newDemoColor.trim()) return showToast('⚠️ 颜色名称不能为空');
+                if (demoColors.includes(newDemoColor.trim())) return showToast('⚠️ 该颜色已存在');
+                
+                const newColors = [...demoColors, newDemoColor.trim()];
+                setDemoColors(newColors);
+                localStorage.setItem('demo_config_colors', JSON.stringify(newColors));
+                setNewDemoColor('');
+                showToast('✅ 颜色添加成功！');
+            };
+            
+            // 删除体验机颜色
+            const deleteDemoColor = (color) => {
+                if (confirm(`确定要删除颜色 "${color}" 吗？`)) {
+                    const newColors = demoColors.filter(c => c !== color);
+                    setDemoColors(newColors);
+                    localStorage.setItem('demo_config_colors', JSON.stringify(newColors));
+                    showToast('🗑️ 颜色已删除');
+                }
+            };
+            
+            // 添加体验机容量
+            const addDemoCapacity = () => {
+                if (!newDemoCapacity.trim()) return showToast('⚠️ 容量名称不能为空');
+                if (demoCapacities.includes(newDemoCapacity.trim())) return showToast('⚠️ 该容量已存在');
+                
+                const newCapacities = [...demoCapacities, newDemoCapacity.trim()];
+                setDemoCapacities(newCapacities);
+                localStorage.setItem('demo_config_capacities', JSON.stringify(newCapacities));
+                setNewDemoCapacity('');
+                showToast('✅ 容量添加成功！');
+            };
+            
+            // 删除体验机容量
+            const deleteDemoCapacity = (capacity) => {
+                if (confirm(`确定要删除容量 "${capacity}" 吗？`)) {
+                    const newCapacities = demoCapacities.filter(c => c !== capacity);
+                    setDemoCapacities(newCapacities);
+                    localStorage.setItem('demo_config_capacities', JSON.stringify(newCapacities));
+                    showToast('🗑️ 容量已删除');
+                }
+            };
+
+            // 获取型号对应的颜色和容量
+            const getModelConfig = (model) => {
+                return IPHONE_17_MODELS[model] || { colors: [], capacities: [] };
+            };
+
+            // 初始化全新机库存（数量全部为0）
+            const seedInitialStock = () => {
+                const stocks = [];
+                Object.keys(IPHONE_17_MODELS).forEach(model => {
+                    const config = IPHONE_17_MODELS[model];
+                    config.colors.forEach(color => {
+                        config.capacities.forEach(cap => {
+                            stocks.push({
+                                id: `${model}-${color}-${cap}`.replace(/\s+/g, '-'),
+                                model, 
+                                color, 
+                                capacity: cap, 
+                                quantity: 0
+                            });
+                        });
+                    });
+                });
+                return stocks;
+            };
+
+            // 初始化体验机数据（从截图提取的数据）
+            const seedInitialDemos = () => {
+                return [
+                    // iPhone 17 Pro Max
+                    { model: 'iPhone 17 Pro Max', color: '星宇橙色', capacity: '256GB', sn: 'LYJ0L2FJK', warranty: '2026.11.09', price: 9499, battery: 100 },
+                    { model: 'iPhone 17 Pro Max', color: '银色', capacity: '256GB', sn: 'DQD7PR2JGT', warranty: '2027.02.08', price: 9499, battery: 100 },
+                    { model: 'iPhone 17 Pro Max', color: '星宇橙', capacity: '256GB', sn: 'D9O39PN2MX', warranty: '2027.01.15', price: 9499, battery: 100 },
+                    { model: 'iPhone 17 Pro Max', color: '银色', capacity: '512GB', sn: 'MHGYWD42FK', warranty: '2026.10.12', price: 11499, battery: 100 },
+                    { model: 'iPhone 17 Pro Max', color: '星宇橙', capacity: '256GB', sn: 'J6G0X7X3PM', warranty: '2026.11.30', price: 9499, battery: 100 },
+                    { model: 'iPhone 17 Pro Max', color: '深蓝色', capacity: '512GB', sn: 'KXGX7F3W7Y', warranty: '2026.10.19', price: 11499, battery: 100 },
+                    { model: 'iPhone 17 Pro Max', color: '星宇橙色', capacity: '256GB', sn: 'FHX64F9VT7', warranty: '2027.03.09', price: 9499, battery: 100 },
+                    { model: 'iPhone 17 Pro Max', color: '深蓝色', capacity: '256GB', sn: 'GV25T7XHF6', warranty: '2027.03.19', price: 9499, battery: 100 },
+                    // iPhone 17
+                    { model: 'iPhone 17', color: '白色', capacity: '256GB', sn: 'J63FLWQ46T', warranty: '2027.01.23', price: 5499, battery: 100 },
+                    // iPhone 16 Pro Max
+                    { model: 'iPhone 16 Pro Max', color: '白色钛金属', capacity: '256GB', sn: 'JRP42TVXM0', warranty: '已过保', price: 8599, battery: 93 },
+                    { model: 'iPhone 16 Pro Max', color: '沙漠色钛金属', capacity: '512GB', sn: 'CWW7FV3TJJ', warranty: '已过保', price: 10499, battery: 94 },
+                    { model: 'iPhone 16 Pro Max', color: '金色', capacity: '256GB', sn: 'KT9M9KJWHN', warranty: '已过保', price: 8599, battery: 100 },
+                    { model: 'iPhone 16 Pro Max', color: '金', capacity: '256GB', sn: 'L544YC4L12', warranty: '已过保', price: 8599, battery: 100 },
+                    { model: 'iPhone 16 Pro Max', color: '黑', capacity: '256GB', sn: 'MT62P3QCYW', warranty: '已过保', price: 8599, battery: 100 },
+                    // iPhone 16
+                    { model: 'iPhone 16', color: '白色', capacity: '256GB', sn: 'QC3QX14V4H', warranty: '已过保', price: 4999, battery: 90 },
+                    // iPhone 15 Pro Max
+                    { model: 'iPhone 15 Pro Max', color: '蓝色', capacity: '256GB', sn: 'M570H4DKX3', warranty: '已过保', price: 6599, battery: 88 },
+                    // iPhone 15 Pro
+                    { model: 'iPhone 15 Pro', color: '原色钛金属', capacity: '256GB', sn: 'J6FFYK93GT', warranty: '已过保', price: 5999, battery: 88 },
+                    // iPhone 13 Pro Max
+                    { model: 'iPhone 13 Pro Max', color: '白色钛金属', capacity: '1TB', sn: '2MR', warranty: '已过保', price: 4999, battery: 85 },
+                    // iPhone 12 Pro Max
+                    { model: 'iPhone 12 Pro Max', color: '金色', capacity: '128GB', sn: 'D5G', warranty: '已过保', price: 2999, battery: 85 },
+                ];
+            };
+
+            // 处理体验机录入
+            const handleDemoSubmit = async () => {
+                try {
+                    if (!demoSN) {
+                        showToast('⚠️ 序列号(SN)不能为空！');
+                        return false;
+                    }
+                    if (!demoPrice) {
+                        showToast('⚠️ 请填写预估售价！');
+                        return false;
+                    }
+
+                    await DB.addDemo({
+                        model: demoModel, color: demoColor, capacity: demoCapacity,
+                        sn: demoSN.toUpperCase(), warranty: demoWarranty || '无保修', price: Number(demoPrice), battery: Number(demoBattery)
+                    });
+
+                    const updatedDemos = await DB.getDemos();
+                    setDemoList(updatedDemos);
+                    showToast('✅ 体验机录入成功！');
+                    setDemoSN(''); setDemoPrice(''); setDemoWarranty(''); setDemoBattery('100');
+                    return true;
+                } catch (error) {
+                    console.error(error);
+                    showToast('❌ 录入失败: ' + error.message);
+                    return false;
+                }
+            };
+            
+            // 处理销售登记（用于客户页面）
+            const handleSaleSubmit = async (saleData) => {
+                try {
+                    const { customerName, phone, model, color, capacity, price, note, saleDate, saleType, demoId, isEdit, saleId } = saleData;
+                    
+                    if (!customerName || !phone) return showToast('⚠️ 顾客信息不能为空！');
+                    
+                    if (isEdit && saleId) {
+                        // 编辑模式 - 只更新销售记录，不处理库存
+                        const existingSale = salesList.find(s => s.id === saleId);
+                        if (!existingSale) return showToast('❌ 记录不存在！');
+                        
+                        const updates = {
+                            customer_name: customerName,
+                            phone,
+                            model,
+                            color,
+                            capacity,
+                            type: saleType === 'new' ? '全新机' : '体验机',
+                            price: price || null,
+                            note: note || ''
+                        };
+                        
+                        // 如果修改了时间，更新timestamp
+                        if (saleDate) {
+                            updates.created_at = new Date(saleDate).toISOString();
+                        }
+                        
+                        await DB.updateSale(saleId, updates);
+                        
+                        const updatedSales = await DB.getSales();
+                        setSalesList(updatedSales);
+                        showToast('✅ 记录已更新！');
+                        return true;
+                    }
+                    
+                    // 新增模式
+                    if (saleType === 'new') {
+                        // 新机销售 - 扣减库存
+                        const docId = `${model}-${color}-${capacity}`.replace(/\s+/g, '-');
+                        const stockItem = stockList.find(s => s.id === docId);
+                        const currentQty = stockItem ? stockItem.quantity : 0;
+                        
+                        if (currentQty <= 0) return showToast('❌ 该机库存不足！');
+                        
+                        await DB.updateStock(docId, { quantity: currentQty - 1 });
+                        const updatedStock = await DB.getStock();
+                        setStockList(updatedStock);
+                    } else if (saleType === 'demo' && demoId) {
+                        // 体验机销售 - 从体验机库存删除
+                        await DB.deleteDemo(demoId);
+                        const updatedDemos = await DB.getDemos();
+                        setDemoList(updatedDemos);
+                    }
+                    
+                    // 添加销售记录
+                    await DB.addSale({
+                        customer_name: customerName,
+                        phone,
+                        model,
+                        color,
+                        capacity,
+                        type: saleType === 'new' ? '全新机' : '体验机',
+                        price: price || null,
+                        note: note || '',
+                        demo_id: demoId || null
+                    });
+                    
+                    const updatedSales = await DB.getSales();
+                    setSalesList(updatedSales);
+                    showToast('✅ 销售登记成功！');
+                    return true;
+                } catch (error) {
+                    console.error(error);
+                    showToast('❌ 登记失败: ' + error.message);
+                    return false;
+                }
+            };
+            
+            // 删除销售记录
+            const deleteSale = async (saleId) => {
+                if (confirm('确定要删除这条销售记录吗？')) {
+                    try {
+                        await DB.deleteSale(saleId);
+                        const updatedSales = await DB.getSales();
+                        setSalesList(updatedSales);
+                        showToast('🗑️ 记录已删除');
+                    } catch (error) {
+                        console.error(error);
+                        showToast('❌ 删除失败: ' + error.message);
+                    }
+                }
+            };
+
+            const deleteDemoPhone = async (id) => {
+                try {
+                    await DB.deleteDemo(id);
+                    const updatedDemos = await DB.getDemos();
+                    setDemoList(updatedDemos);
+                    showToast('🗑️ 已删除该体验机记录');
+                } catch (error) {
+                    console.error(error);
+                    showToast('❌ 删除失败: ' + error.message);
+                }
+            };
+
+            // 更新体验机
+            const updateDemoPhone = async (id, updates) => {
+                await DB.updateDemo(id, updates);
+                const updatedDemos = await DB.getDemos();
+                setDemoList(updatedDemos);
+            };
+
+            // 导出数据
+            const exportData = async () => {
+                try {
+                    const data = await DB.export();
+                    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `门店数据备份_${new Date().toLocaleDateString('zh-CN')}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('✅ 数据已导出！');
+                } catch (error) {
+                    console.error(error);
+                    showToast('❌ 导出失败: ' + error.message);
+                }
+            };
+
+            // 导入数据
+            const importData = async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = async (event) => {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        
+                        // 导入到 Supabase
+                        if (data.stock && data.stock.length > 0) {
+                            for (const item of data.stock) {
+                                await DB.addStock(item);
+                            }
+                        }
+                        if (data.sales && data.sales.length > 0) {
+                            for (const item of data.sales) {
+                                await DB.addSale(item);
+                            }
+                        }
+                        if (data.demos && data.demos.length > 0) {
+                            for (const item of data.demos) {
+                                await DB.addDemo(item);
+                            }
+                        }
+                        
+                        // 刷新状态
+                        const [stocks, sales, demos] = await Promise.all([
+                            DB.getStock(),
+                            DB.getSales(),
+                            DB.getDemos()
+                        ]);
+                        setStockList(stocks);
+                        setSalesList(sales);
+                        setDemoList(demos);
+                        
+                        showToast('✅ 数据导入成功！');
+                    } catch (err) {
+                        console.error(err);
+                        showToast('❌ 数据导入失败: ' + err.message);
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            };
+
+            const showToast = (msg) => {
+                setToast(msg);
+                setTimeout(() => setToast(''), 3000);
+            };
+
+            const navigateToInventory = (modelName) => {
+                setInventoryFilter(modelName);
+                setCurrentTab('inventory');
+            };
+
+            const navigateToDemos = (modelName) => {
+                if (modelName && modelName !== '全部') {
+                    setSelectedDemoModelView(modelName);
+                } else {
+                    setSelectedDemoModelView('');
+                }
+                setCurrentTab('demophones');
+            };
+
+            // 数据派生
+            const dashboardStats = React.useMemo(() => {
+                const totalQty = stockList.reduce((acc, curr) => acc + curr.quantity, 0);
+                const today = new Date().toDateString();
+                const autoTodaySales = salesList.filter(s => {
+                    const timeField = s.created_at || s.timestamp;
+                    return timeField && new Date(timeField).toDateString() === today;
+                }).length;
+                // 如果手动设置了今日售出，使用手动值，否则使用自动统计
+                const todaySales = manualTodaySales !== null ? manualTodaySales : autoTodaySales;
+                
+                // 计算当月售出（全新机 + 体验机）
+                const now = new Date();
+                const currentYear = now.getFullYear();
+                const currentMonth = now.getMonth();
+                const monthSales = salesList.filter(s => {
+                    const timeField = s.created_at || s.timestamp;
+                    if (!timeField) return false;
+                    const saleDate = new Date(timeField);
+                    return saleDate.getFullYear() === currentYear && saleDate.getMonth() === currentMonth;
+                }).length;
+                
+                const demoCount = demoList.length;
+
+                const stockByModel = iphoneModels.map(model => {
+                    const qty = stockList.filter(s => s.model === model).reduce((acc, curr) => acc + curr.quantity, 0);
+                    return { model, qty, percentage: totalQty ? Math.round((qty / totalQty) * 100) : 0 };
+                });
+                
+                // 体验机按型号分组统计
+                const demoModels = [...new Set(demoList.map(d => d.model))].sort();
+                const demoByModel = demoModels.map(model => {
+                    const count = demoList.filter(d => d.model === model).length;
+                    return { model, count };
+                });
+
+                const demoTotalValue = demoList.reduce((acc, curr) => acc + (Number(curr.price) || 0), 0);
+                
+                const batExcellent = demoList.filter(d => d.battery >= 95).length;
+                const batGood = demoList.filter(d => d.battery >= 85 && d.battery < 95).length;
+                const batWarning = demoList.filter(d => d.battery < 85).length;
+                
+                const warrantyOut = demoList.filter(d => d.warranty.includes('过保')).length;
+                const warrantyIn = demoCount - warrantyOut;
+
+                return { 
+                    totalQty, monthSales, todaySales, autoTodaySales, demoCount, stockByModel, demoByModel,
+                    demoTotalValue, 
+                    demoBatteryStats: { excellent: batExcellent, good: batGood, warning: batWarning },
+                    demoWarrantyStats: { in: warrantyIn, out: warrantyOut }
+                };
+            }, [stockList, salesList, demoList, stockInList]);
+
+            const getStockQty = (model, color, capacity) => {
+                const item = stockList.find(s => s.model === model && s.color === color && s.capacity === capacity);
+                return item ? item.quantity : 0;
+            };
+
+            const getModelBadgeStyle = (model) => {
+                if (model.includes('17')) return 'bg-blue-100 text-blue-700 border border-blue-200';
+                if (model.includes('16')) return 'bg-amber-100 text-amber-700 border border-amber-200';
+                if (model.includes('15')) return 'bg-purple-100 text-purple-700 border border-purple-200
