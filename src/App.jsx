@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Home, Package, Users, Sparkles, Plus, CheckCircle2, Smartphone, Search, TrendingUp, AlertCircle, Phone, ArrowDownToLine, ArrowUpRight, ArrowLeft, MonitorSmartphone, Battery, ShieldCheck, Tag, Trash2, Download, Upload, Settings, X, Edit } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Home, Package, Users, Sparkles, Plus, CheckCircle2, Smartphone, Search, TrendingUp, AlertCircle, Phone, ArrowDownToLine, ArrowUpRight, ArrowLeft, MonitorSmartphone, Battery, ShieldCheck, Tag, Trash2, Download, Upload, Settings, X, Edit, Moon, Sun } from 'lucide-react';
 import { supabase, TABLES } from './supabase';
 
 // ==========================================
@@ -19,7 +19,8 @@ const DemoInputPanel = ({
   demoColors,
   demoCapacities,
   sortedDemoModels,
-  onOpenConfig
+  onOpenConfig,
+  isDarkTheme
 }) => {
   const handleSubmit = async () => {
     const success = await onSubmit();
@@ -27,63 +28,63 @@ const DemoInputPanel = ({
   };
 
   return (
-    <div className="bg-white text-gray-800 rounded-[2rem] p-6 shadow-sm flex flex-col relative overflow-hidden w-full border border-gray-100 max-h-[80vh] overflow-y-auto">
-      <div className="absolute top-0 right-0 p-6 opacity-5 pointer-events-none"><Plus size={100} className="text-gray-400"/></div>
+    <div className={`rounded-[2rem] p-6 shadow-sm flex flex-col relative overflow-hidden w-full max-h-[80vh] overflow-y-auto transition-all ${isDarkTheme ? 'bg-[#1e293b] text-white border border-white/10' : 'bg-white text-gray-800 border border-gray-100'}`}>
+      <div className={`absolute top-0 right-0 p-6 opacity-5 pointer-events-none ${isDarkTheme ? 'text-white' : 'text-gray-400'}`}><Plus size={100} className="text-gray-400"/></div>
       
-      <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
-        <MonitorSmartphone className="text-green-500" size={20}/> 录入体验机
+      <h3 className={`text-lg font-bold mb-4 flex items-center gap-2 ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>
+        <MonitorSmartphone className={`${isDarkTheme ? 'text-green-400 drop-shadow-[0_0_8px_rgba(34,197,94,0.5)]' : 'text-green-500'}`} size={20}/> 录入体验机
       </h3>
 
       <div className="space-y-4 relative z-10">
         <div className="space-y-3">
           <div className="flex justify-between items-center">
-            <label className="text-[10px] text-gray-500 uppercase tracking-wider font-medium">机器基础信息</label>
+            <label className={`text-[10px] uppercase tracking-wider font-medium ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>机器基础信息</label>
             <button 
               onClick={onOpenConfig}
-              className="text-xs text-green-500 hover:text-green-600 flex items-center gap-1"
+              className={`text-xs flex items-center gap-1 transition-colors ${isDarkTheme ? 'text-green-400 hover:text-green-300' : 'text-green-500 hover:text-green-600'}`}
             >
               <Settings size={12} /> 管理选项
             </button>
           </div>
-          <select value={demoModel} onChange={e => setDemoModel(e.target.value)} className="w-full bg-[#F8F7F4] text-gray-800 rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-green-500 focus:ring-1 focus:ring-green-500">
-            {sortedDemoModels.map(m => <option key={m}>{m}</option>)}
+          <select value={demoModel} onChange={e => setDemoModel(e.target.value)} className={`w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:border-green-400' : 'bg-[#F8F7F4] text-gray-800 border-gray-200 focus:border-green-500'}`}>
+            {sortedDemoModels.map(m => <option key={m} className={isDarkTheme ? 'bg-[#1e293b]' : ''}>{m}</option>)}
           </select>
           <div className="grid grid-cols-2 gap-3">
-            <select value={demoColor} onChange={e => setDemoColor(e.target.value)} className="w-full bg-[#F8F7F4] text-gray-800 rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-green-500 focus:ring-1 focus:ring-green-500">
-              {demoColors.map(c => <option key={c}>{c}</option>)}
+            <select value={demoColor} onChange={e => setDemoColor(e.target.value)} className={`w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:border-green-400' : 'bg-[#F8F7F4] text-gray-800 border-gray-200 focus:border-green-500'}`}>
+              {demoColors.map(c => <option key={c} className={isDarkTheme ? 'bg-[#1e293b]' : ''}>{c}</option>)}
             </select>
-            <select value={demoCapacity} onChange={e => setDemoCapacity(e.target.value)} className="w-full bg-[#F8F7F4] text-gray-800 rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-green-500 focus:ring-1 focus:ring-green-500">
-              {demoCapacities.map(c => <option key={c}>{c}</option>)}
+            <select value={demoCapacity} onChange={e => setDemoCapacity(e.target.value)} className={`w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:border-green-400' : 'bg-[#F8F7F4] text-gray-800 border-gray-200 focus:border-green-500'}`}>
+              {demoCapacities.map(c => <option key={c} className={isDarkTheme ? 'bg-[#1e293b]' : ''}>{c}</option>)}
             </select>
           </div>
         </div>
 
-        <div className="space-y-3 pt-4 border-t border-gray-100">
-          <label className="text-[10px] text-green-500 uppercase tracking-wider font-medium">详细信息</label>
-          <input type="text" placeholder="序列号" value={demoSN} onChange={e => setDemoSN(e.target.value.toUpperCase())} className="w-full bg-[#F8F7F4] text-gray-800 rounded-xl px-4 py-3 text-sm font-mono focus:ring-1 focus:ring-green-500 outline-none border border-transparent placeholder-gray-400" />
+        <div className={`space-y-3 pt-4 border-t ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
+          <label className={`text-[10px] uppercase tracking-wider font-medium ${isDarkTheme ? 'text-green-400' : 'text-green-500'}`}>详细信息</label>
+          <input type="text" placeholder="序列号" value={demoSN} onChange={e => setDemoSN(e.target.value.toUpperCase())} className={`w-full rounded-xl px-4 py-3 text-sm font-mono outline-none border transition-all placeholder-gray-400 ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:border-green-400' : 'bg-[#F8F7F4] border-transparent text-gray-800 focus:ring-1 focus:ring-green-500'}`} />
           
-          <div className="flex items-center bg-[#F8F7F4] rounded-xl px-4 border border-transparent focus-within:ring-1 focus-within:ring-green-500 focus-within:border-green-500">
-            <Battery size={16} className="text-green-400 mr-2"/>
-            <input type="number" max="100" min="1" placeholder="电池健康度 (%)" value={demoBattery} onChange={e => setDemoBattery(e.target.value)} className="w-full bg-transparent text-gray-800 py-3 text-sm outline-none" />
-            <span className="text-green-400 text-sm">%</span>
+          <div className={`flex items-center rounded-xl px-4 border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 focus-within:border-green-400' : 'bg-[#F8F7F4] border-transparent focus-within:ring-1 focus-within:ring-green-500 focus-within:border-green-500'}`}>
+            <Battery size={16} className={`mr-2 ${isDarkTheme ? 'text-green-400' : 'text-green-400'}`}/>
+            <input type="number" max="100" min="1" placeholder="电池健康度 (%)" value={demoBattery} onChange={e => setDemoBattery(e.target.value)} className={`w-full bg-transparent py-3 text-sm outline-none ${isDarkTheme ? 'text-white placeholder-white/40' : 'text-gray-800'}`} />
+            <span className={`text-sm ${isDarkTheme ? 'text-green-400' : 'text-green-400'}`}>%</span>
           </div>
 
-          <input type="text" placeholder="保修情况" value={demoWarranty} onChange={e => setDemoWarranty(e.target.value)} className="w-full bg-[#F8F7F4] text-gray-800 rounded-xl px-4 py-3 text-sm focus:ring-1 focus:ring-green-500 outline-none border border-transparent placeholder-gray-400" />
+          <input type="text" placeholder="保修情况" value={demoWarranty} onChange={e => setDemoWarranty(e.target.value)} className={`w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all placeholder-gray-400 ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:border-green-400' : 'bg-[#F8F7F4] border-transparent text-gray-800 focus:ring-1 focus:ring-green-500'}`} />
           
-          <div className="flex items-center bg-[#F8F7F4] rounded-xl px-4 border border-transparent focus-within:ring-1 focus-within:ring-green-500 focus-within:border-green-500">
-            <span className="text-green-500 font-bold mr-2">¥</span>
-            <input type="number" placeholder="售价" value={demoPrice} onChange={e => setDemoPrice(e.target.value)} className="w-full bg-transparent text-gray-800 py-3 text-sm outline-none font-bold placeholder-gray-400" />
+          <div className={`flex items-center rounded-xl px-4 border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 focus-within:border-green-400' : 'bg-[#F8F7F4] border-transparent focus-within:ring-1 focus-within:ring-green-500 focus-within:border-green-500'}`}>
+            <span className={`font-bold mr-2 ${isDarkTheme ? 'text-green-400' : 'text-green-500'}`}>¥</span>
+            <input type="number" placeholder="售价" value={demoPrice} onChange={e => setDemoPrice(e.target.value)} className={`w-full bg-transparent py-3 text-sm outline-none font-bold placeholder-gray-400 ${isDarkTheme ? 'text-white' : 'text-gray-800'}`} />
           </div>
         </div>
       </div>
 
       <div className="flex gap-3 mt-6">
         {onClose && (
-          <button onClick={onClose} className="flex-1 font-bold py-3.5 rounded-xl transition-all text-sm bg-gray-100 text-gray-700 hover:bg-gray-200">
+          <button onClick={onClose} className={`flex-1 font-bold py-3.5 rounded-xl transition-all text-sm ${isDarkTheme ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
             取消
           </button>
         )}
-        <button onClick={handleSubmit} className="flex-1 font-bold py-3.5 rounded-xl transition-all shadow-lg text-sm bg-green-500 hover:bg-green-600 text-white shadow-[0_0_15px_rgba(34,197,94,0.3)]">
+        <button onClick={handleSubmit} className={`flex-1 font-bold py-3.5 rounded-xl transition-all shadow-lg text-sm ${isDarkTheme ? 'bg-green-500 text-black hover:bg-green-400 shadow-[0_0_20px_rgba(34,197,94,0.4)] hover:shadow-[0_0_30px_rgba(34,197,94,0.5)]' : 'bg-green-500 hover:bg-green-600 text-white shadow-[0_0_15px_rgba(34,197,94,0.3)]'}`}>
           保存体验机档案
         </button>
       </div>
@@ -95,83 +96,168 @@ const DemoInputPanel = ({
 // 1. Supabase 数据库操作层
 // ==========================================
 
+// 离线存储辅助函数
+const OfflineDB = {
+  getStock: () => JSON.parse(localStorage.getItem('offline_stock') || '[]'),
+  getSales: () => JSON.parse(localStorage.getItem('offline_sales') || '[]'),
+  getDemos: () => JSON.parse(localStorage.getItem('offline_demos') || '[]'),
+  getStockIn: () => JSON.parse(localStorage.getItem('offline_stock_in') || '[]'),
+  updateStock: (id, updates) => {
+    const items = OfflineDB.getStock();
+    const index = items.findIndex(i => i.id === id);
+    if (index >= 0) {
+      items[index] = { ...items[index], ...updates };
+      localStorage.setItem('offline_stock', JSON.stringify(items));
+    }
+  },
+  addStock: (item) => {
+    const items = OfflineDB.getStock();
+    items.push(item);
+    localStorage.setItem('offline_stock', JSON.stringify(items));
+    return item;
+  },
+  addSale: (item) => {
+    const items = OfflineDB.getSales();
+    items.push(item);
+    localStorage.setItem('offline_sales', JSON.stringify(items));
+    return item;
+  },
+  updateSale: (id, updates) => {
+    const items = OfflineDB.getSales();
+    const index = items.findIndex(i => i.id === id);
+    if (index >= 0) {
+      items[index] = { ...items[index], ...updates };
+      localStorage.setItem('offline_sales', JSON.stringify(items));
+    }
+  },
+  deleteSale: (id) => {
+    const items = OfflineDB.getSales().filter(i => i.id !== id);
+    localStorage.setItem('offline_sales', JSON.stringify(items));
+  },
+  addDemo: (item) => {
+    const items = OfflineDB.getDemos();
+    items.push(item);
+    localStorage.setItem('offline_demos', JSON.stringify(items));
+    return item;
+  },
+  deleteDemo: (id) => {
+    const items = OfflineDB.getDemos().filter(i => i.id !== id);
+    localStorage.setItem('offline_demos', JSON.stringify(items));
+  },
+  updateDemo: (id, updates) => {
+    const items = OfflineDB.getDemos();
+    const index = items.findIndex(i => i.id === id);
+    if (index >= 0) {
+      items[index] = { ...items[index], ...updates };
+      localStorage.setItem('offline_demos', JSON.stringify(items));
+    }
+  },
+  addStockIn: (item) => {
+    const items = OfflineDB.getStockIn();
+    items.push(item);
+    localStorage.setItem('offline_stock_in', JSON.stringify(items));
+    return item;
+  },
+  deleteStock: (id) => {
+    const items = OfflineDB.getStock().filter(i => i.id !== id);
+    localStorage.setItem('offline_stock', JSON.stringify(items));
+  }
+};
+
 // 数据库操作类
 const DB = {
+  offlineMode: false,
+  enableOfflineMode: () => { DB.offlineMode = true; },
+  
   // 获取库存数据
   getStock: async () => {
+    if (DB.offlineMode) return OfflineDB.getStock();
     const { data, error } = await supabase.from(TABLES.STOCK).select('*');
     if (error) throw error;
     return data || [];
   },
   // 获取销售记录
   getSales: async () => {
+    if (DB.offlineMode) return OfflineDB.getSales();
     const { data, error } = await supabase.from(TABLES.SALES).select('*').order('created_at', { ascending: false });
     if (error) throw error;
     return data || [];
   },
   // 获取体验机
   getDemos: async () => {
+    if (DB.offlineMode) return OfflineDB.getDemos();
     const { data, error } = await supabase.from(TABLES.DEMOS).select('*').order('created_at', { ascending: false });
     if (error) throw error;
     return data || [];
   },
   // 获取入库记录
   getStockIn: async () => {
+    if (DB.offlineMode) return OfflineDB.getStockIn();
     const { data, error } = await supabase.from(TABLES.STOCK_IN).select('*').order('created_at', { ascending: false });
     if (error) throw error;
     return data || [];
   },
   // 更新库存
   updateStock: async (id, updates) => {
+    if (DB.offlineMode) return OfflineDB.updateStock(id, updates);
     const { error } = await supabase.from(TABLES.STOCK).update(updates).eq('id', id);
     if (error) throw error;
   },
   // 添加库存记录
   addStock: async (item) => {
+    if (DB.offlineMode) return OfflineDB.addStock(item);
     const { data, error } = await supabase.from(TABLES.STOCK).insert([item]).select();
     if (error) throw error;
     return data[0];
   },
   // 添加销售记录
   addSale: async (item) => {
+    if (DB.offlineMode) return OfflineDB.addSale(item);
     const { data, error } = await supabase.from(TABLES.SALES).insert([item]).select();
     if (error) throw error;
     return data[0];
   },
   // 更新销售记录
   updateSale: async (id, updates) => {
+    if (DB.offlineMode) return OfflineDB.updateSale(id, updates);
     const { error } = await supabase.from(TABLES.SALES).update(updates).eq('id', id);
     if (error) throw error;
   },
   // 删除销售记录
   deleteSale: async (id) => {
+    if (DB.offlineMode) return OfflineDB.deleteSale(id);
     const { error } = await supabase.from(TABLES.SALES).delete().eq('id', id);
     if (error) throw error;
   },
   // 添加体验机
   addDemo: async (item) => {
+    if (DB.offlineMode) return OfflineDB.addDemo(item);
     const { data, error } = await supabase.from(TABLES.DEMOS).insert([item]).select();
     if (error) throw error;
     return data[0];
   },
   // 删除体验机
   deleteDemo: async (id) => {
+    if (DB.offlineMode) return OfflineDB.deleteDemo(id);
     const { error } = await supabase.from(TABLES.DEMOS).delete().eq('id', id);
     if (error) throw error;
   },
   // 更新体验机
   updateDemo: async (id, updates) => {
+    if (DB.offlineMode) return OfflineDB.updateDemo(id, updates);
     const { error } = await supabase.from(TABLES.DEMOS).update(updates).eq('id', id);
     if (error) throw error;
   },
   // 添加入库记录
   addStockIn: async (item) => {
+    if (DB.offlineMode) return OfflineDB.addStockIn(item);
     const { data, error } = await supabase.from(TABLES.STOCK_IN).insert([item]).select();
     if (error) throw error;
     return data[0];
   },
   // 删除库存记录
   deleteStock: async (id) => {
+    if (DB.offlineMode) return OfflineDB.deleteStock(id);
     const { error } = await supabase.from(TABLES.STOCK).delete().eq('id', id);
     if (error) throw error;
   },
@@ -231,7 +317,451 @@ const getModelWeight = (model) => {
   return num * 10 + variantWeight;
 };
 
+// 登录组件 - 带台灯交互效果
+const LoginPage = ({ onLogin }) => {
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [isOn, setIsOn] = useState(false);
+  const [shadeHue, setShadeHue] = useState(200);
+  const [knobY, setKnobY] = useState(0);
+  const [cordPath, setCordPath] = useState('M150 280 L150 340');
+  const [eyeRotation, setEyeRotation] = useState(180);
+  const [formVisible, setFormVisible] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  
+  const knobYRef = useRef(0);
+  const cordRootY = 280;
+  const startY = 340;
+
+  // 播放点击音效
+  const playClickSound = () => {
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+      oscillator.type = 'square';
+      oscillator.frequency.setValueAtTime(150, audioCtx.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.1);
+      gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.1);
+    } catch (e) {
+      // 忽略音频错误
+    }
+  };
+
+  // 切换台灯状态
+  const toggleLamp = () => {
+    setIsOn(prev => {
+      const newIsOn = !prev;
+      playClickSound();
+
+      if (newIsOn) {
+        // 随机色调
+        const newHue = Math.floor(Math.random() * 360);
+        setShadeHue(newHue);
+        setFormVisible(true);
+        // 眼睛向上看
+        setEyeRotation(0);
+      } else {
+        setFormVisible(false);
+        // 眼睛向下看
+        setEyeRotation(180);
+      }
+      return newIsOn;
+    });
+  };
+
+  // 处理拉绳拖拽
+  const handleKnobMouseDown = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+    
+    const clientY = e.clientY || e.touches?.[0]?.clientY;
+    const initialKnobY = knobYRef.current;
+
+    const handleMouseMove = (moveEvent) => {
+      const currentClientY = moveEvent.clientY || moveEvent.touches?.[0]?.clientY;
+      const deltaY = currentClientY - clientY;
+      const newY = Math.max(0, Math.min(100, initialKnobY + deltaY));
+      
+      knobYRef.current = newY;
+      setKnobY(newY);
+      
+      // 更新绳索路径
+      const currentKnobY = startY + newY;
+      const midX = 150 + (newY * 0.1);
+      setCordPath(`M150 ${cordRootY} Q${midX} ${(cordRootY + currentKnobY) / 2} 150 ${currentKnobY}`);
+    };
+
+    const handleMouseUp = () => {
+      setIsDragging(false);
+      
+      const finalY = knobYRef.current;
+      
+      // 如果拉下来超过50，切换台灯
+      if (finalY > 50) {
+        toggleLamp();
+      }
+      
+      // 绳索回弹动画 - 加快到150ms
+      let start = null;
+      const initialY = finalY;
+      
+      const animate = (timestamp) => {
+        if (!start) start = timestamp;
+        const progress = Math.min((timestamp - start) / 150, 1); // 从300改为150
+        // 弹性效果 - 加强弹性
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        const currentY = initialY * (1 - easeOut);
+        
+        knobYRef.current = currentY;
+        setKnobY(currentY);
+        setCordPath(`M150 ${cordRootY} L150 ${startY + currentY}`);
+        
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          knobYRef.current = 0;
+          setKnobY(0);
+          setCordPath(`M150 ${cordRootY} L150 ${startY}`);
+        }
+      };
+      requestAnimationFrame(animate);
+
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener('touchmove', handleMouseMove);
+      document.removeEventListener('touchend', handleMouseUp);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+    document.addEventListener('touchmove', handleMouseMove, { passive: false });
+    document.addEventListener('touchend', handleMouseUp);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!isOn) {
+      setError('请先拉下台灯开关');
+      setTimeout(() => setError(''), 2000);
+      return;
+    }
+    if (password === '0000') {
+      onLogin();
+    } else {
+      setError('密码错误');
+      setTimeout(() => setError(''), 2000);
+    }
+  };
+
+  // 动态颜色
+  const accentColor = `hsl(${shadeHue}, 90%, 65%)`;
+  const accentGlow = `hsla(${shadeHue}, 90%, 65%, 0.3)`;
+
+  return (
+    <div 
+      className="min-h-screen flex items-center justify-center p-4 overflow-hidden transition-all duration-500"
+      style={{ backgroundColor: '#121921' }}
+    >
+      <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-20 w-full max-w-5xl flex-wrap">
+        {/* 台灯区域 */}
+        <div className="relative w-[300px] h-[400px] flex flex-col items-center justify-end">
+          <svg id="lamp-svg" viewBox="0 0 300 400" className="w-full h-auto overflow-visible">
+            {/* 最外层光晕 - 大范围氛围 */}
+            <ellipse 
+              cx="150" 
+              cy="180" 
+              rx="250" 
+              ry="180" 
+              fill={accentColor}
+              style={{
+                filter: 'blur(100px)',
+                opacity: isOn ? 0.3 : 0,
+                transition: 'opacity 0.5s ease, fill 0.5s ease'
+              }}
+            />
+            {/* 外层光晕 */}
+            <ellipse 
+              cx="150" 
+              cy="180" 
+              rx="200" 
+              ry="140" 
+              fill={accentColor}
+              style={{
+                filter: 'blur(70px)',
+                opacity: isOn ? 0.45 : 0,
+                transition: 'opacity 0.45s ease, fill 0.45s ease'
+              }}
+            />
+            {/* 中层光晕 */}
+            <ellipse 
+              cx="150" 
+              cy="180" 
+              rx="160" 
+              ry="110" 
+              fill={accentColor}
+              style={{
+                filter: 'blur(50px)',
+                opacity: isOn ? 0.6 : 0,
+                transition: 'opacity 0.4s ease, fill 0.4s ease'
+              }}
+            />
+            {/* 内层光晕 */}
+            <ellipse 
+              cx="150" 
+              cy="180" 
+              rx="120" 
+              ry="80" 
+              fill={accentColor}
+              style={{
+                filter: 'blur(25px)',
+                opacity: isOn ? 0.8 : 0,
+                transition: 'opacity 0.35s ease, fill 0.35s ease'
+              }}
+            />
+            {/* 核心亮光 */}
+            <ellipse 
+              cx="150" 
+              cy="180" 
+              rx="80" 
+              ry="50" 
+              fill={accentColor}
+              style={{
+                filter: 'blur(12px)',
+                opacity: isOn ? 0.95 : 0,
+                transition: 'opacity 0.3s ease, fill 0.3s ease'
+              }}
+            />
+            {/* 中心亮点 */}
+            <ellipse 
+              cx="150" 
+              cy="180" 
+              rx="40" 
+              ry="25" 
+              fill="white"
+              style={{
+                filter: 'blur(5px)',
+                opacity: isOn ? 0.7 : 0,
+                transition: 'opacity 0.3s ease'
+              }}
+            />
+            
+            {/* 灯座 */}
+            <path 
+              d="M100 380 Q150 360 200 380 L210 400 L90 400 Z" 
+              fill="#2c3e50"
+              style={{ transition: 'fill 0.3s ease' }}
+            />
+            {/* 灯杆 */}
+            <rect 
+              x="145" 
+              y="280" 
+              width="10" 
+              height="100" 
+              rx="5" 
+              fill="#2c3e50"
+              style={{ transition: 'fill 0.3s ease' }}
+            />
+            
+            {/* 灯头 */}
+            <g style={{ transformOrigin: '150px 150px' }}>
+              <path 
+                d="M80 280 L220 280 L200 150 L100 150 Z" 
+                fill="#34495e"
+                style={{ transition: 'fill 0.3s ease' }}
+              />
+              {/* 台灯表情 - 眼睛、鼻子、嘴巴 */}
+              <g 
+                transform={`translate(0, ${eyeRotation === 0 ? -5 : 10})`}
+                style={{
+                  transition: 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)'
+                }}
+              >
+                {/* 眼睛 */}
+                <circle cx="125" cy="215" r="10" fill="white" />
+                <circle cx="175" cy="215" r="10" fill="white" />
+                
+                {/* 眼珠 - 开灯时向上看，关灯时向下看 */}
+                <circle 
+                  cx="125" 
+                  cy={isOn ? "212" : "218"} 
+                  r="4" 
+                  fill="#121921"
+                  style={{ transition: 'cy 0.4s ease' }}
+                />
+                <circle 
+                  cx="175" 
+                  cy={isOn ? "212" : "218"} 
+                  r="4" 
+                  fill="#121921"
+                  style={{ transition: 'cy 0.4s ease' }}
+                />
+                
+                {/* 高光 */}
+                <circle cx="128" cy={isOn ? "210" : "216"} r="2" fill="white" style={{ transition: 'cy 0.4s ease' }} />
+                <circle cx="178" cy={isOn ? "210" : "216"} r="2" fill="white" style={{ transition: 'cy 0.4s ease' }} />
+                
+                {/* 鼻子 */}
+                <ellipse cx="150" cy="235" rx="4" ry="6" fill="#2c3e50" />
+                
+                {/* 嘴巴 - 开灯时开心(弧形向上)，关灯时难过(弧形向下) */}
+                <path 
+                  d={isOn ? "M135 250 Q150 265 165 250" : "M135 260 Q150 245 165 260"}
+                  stroke="#2c3e50"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  fill="none"
+                  style={{ transition: 'd 0.4s ease' }}
+                />
+                
+                {/* 腮红 - 只在开灯时显示 */}
+                <circle 
+                  cx="110" 
+                  cy="230" 
+                  r="6" 
+                  fill={accentColor}
+                  style={{
+                    opacity: isOn ? 0.4 : 0,
+                    filter: 'blur(3px)',
+                    transition: 'opacity 0.4s ease'
+                  }}
+                />
+                <circle 
+                  cx="190" 
+                  cy="230" 
+                  r="6" 
+                  fill={accentColor}
+                  style={{
+                    opacity: isOn ? 0.4 : 0,
+                    filter: 'blur(3px)',
+                    transition: 'opacity 0.4s ease'
+                  }}
+                />
+              </g>
+            </g>
+
+            {/* 拉绳 */}
+            <path 
+              d={cordPath}
+              stroke="#94a3b8"
+              strokeWidth="2"
+              fill="none"
+              style={{ transition: 'd 0.1s linear' }}
+            />
+            {/* 拉绳开关 */}
+            <circle 
+              cx="150" 
+              cy={startY + knobY} 
+              r="8" 
+              fill="#cbd5e1"
+              style={{ 
+                cursor: isDragging ? 'grabbing' : 'grab',
+                transition: isDragging ? 'none' : 'cy 0.3s ease'
+              }}
+              onMouseDown={handleKnobMouseDown}
+              onTouchStart={handleKnobMouseDown}
+            />
+          </svg>
+          
+        </div>
+
+        {/* 登录表单 */}
+        <div 
+          className="w-full max-w-[380px] p-8 md:p-10 rounded-[20px] backdrop-blur-[10px]"
+          style={{
+            backgroundColor: 'rgba(255, 255, 255, 0.03)',
+            border: `2px solid ${isOn ? accentColor : 'transparent'}`,
+            borderColor: isOn ? accentColor : 'rgba(255,255,255,0.1)',
+            boxShadow: isOn 
+              ? `0 20px 50px rgba(0, 0, 0, 0.3), 0 0 30px ${accentGlow}`
+              : '0 20px 50px rgba(0, 0, 0, 0.3)',
+            opacity: formVisible ? 1 : 0,
+            transform: formVisible ? 'scale(1)' : 'scale(0.8)',
+            pointerEvents: formVisible ? 'all' : 'none',
+            transition: 'opacity 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.4s ease, box-shadow 0.4s ease'
+          }}
+        >
+          <h2 className="text-white text-2xl font-light tracking-wide text-center mb-8">
+            欢迎回来
+          </h2>
+          
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label className="block text-[#94a3b8] text-sm mb-2">账号</label>
+              <div 
+                className="w-full px-4 py-3 rounded-[10px] text-white font-medium"
+                style={{ 
+                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)'
+                }}
+              >
+                苹果专营店
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[#94a3b8] text-sm mb-2">密码</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-4 py-3 rounded-[10px] text-white outline-none transition-all"
+                style={{
+                  backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)'
+                }}
+                onFocus={(e) => {
+                  e.target.style.borderColor = accentColor;
+                  e.target.style.boxShadow = `0 0 10px ${accentGlow}`;
+                  e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.08)';
+                }}
+                onBlur={(e) => {
+                  e.target.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                  e.target.style.boxShadow = 'none';
+                  e.target.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+                }}
+              />
+              {error && (
+                <p className="text-red-400 text-sm mt-2 flex items-center gap-1">
+                  <AlertCircle size={14} /> {error}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-3.5 rounded-[10px] font-bold transition-all hover:opacity-90 hover:-translate-y-0.5"
+              style={{
+                backgroundColor: accentColor,
+                color: '#121921',
+                marginTop: '10px'
+              }}
+            >
+              登 录
+            </button>
+          </form>
+
+          <div className="mt-5 text-center">
+            <span className="text-[#64748b] text-sm hover:text-white transition-colors cursor-pointer">
+              忘记密码？
+            </span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  );
+};
+
 export default function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isDarkTheme, setIsDarkTheme] = useState(false);
   const [stockList, setStockList] = useState([]);
   const [salesList, setSalesList] = useState([]);
   const [demoList, setDemoList] = useState([]);
@@ -318,6 +848,10 @@ export default function App() {
   // ==========================================
   // 2. 数据获取与初始化
   // ==========================================
+  
+  // 离线模式标志
+  const [isOfflineMode, setIsOfflineMode] = useState(false);
+  
   useEffect(() => {
     // 从 Supabase 加载数据
     const loadData = async () => {
@@ -375,15 +909,42 @@ export default function App() {
         setLoading(false);
       } catch (error) {
         console.error('加载数据失败:', error);
-        // 显示具体错误信息，方便排查
-        const errorMsg = error.message || error.toString();
-        if (errorMsg.includes('does not exist')) {
-          showToast('❌ 数据库表未创建，请在 Supabase 执行 SQL');
-        } else if (errorMsg.includes('network') || errorMsg.includes('fetch')) {
-          showToast('❌ 网络连接失败，请检查网络');
+        // 切换到离线模式
+        setIsOfflineMode(true);
+        DB.enableOfflineMode();
+        showToast('⚠️ 已切换到离线模式（数据仅保存在本地）');
+        
+        // 从 localStorage 加载离线数据
+        const offlineStocks = localStorage.getItem('offline_stock');
+        const offlineSales = localStorage.getItem('offline_sales');
+        const offlineDemos = localStorage.getItem('offline_demos');
+        const offlineStockIns = localStorage.getItem('offline_stock_in');
+        
+        if (offlineStocks) {
+          setStockList(JSON.parse(offlineStocks));
         } else {
-          showToast('❌ 数据加载失败: ' + errorMsg.substring(0, 50));
+          // 初始化默认库存
+          const newStocks = seedInitialStock();
+          setStockList(newStocks);
+          localStorage.setItem('offline_stock', JSON.stringify(newStocks));
         }
+        
+        if (offlineSales) {
+          setSalesList(JSON.parse(offlineSales));
+        }
+        
+        if (offlineDemos) {
+          setDemoList(JSON.parse(offlineDemos));
+        } else {
+          const newDemos = seedInitialDemos();
+          setDemoList(newDemos);
+          localStorage.setItem('offline_demos', JSON.stringify(newDemos));
+        }
+        
+        if (offlineStockIns) {
+          setStockInList(JSON.parse(offlineStockIns));
+        }
+        
         setLoading(false);
       }
     };
@@ -944,23 +1505,30 @@ export default function App() {
     const isActive = currentTab === id;
     // 根据页面设置对应主题色
     const getActiveColor = () => {
-      switch(id) {
-        case 'dashboard':
-          return 'text-white'; // 主页用白色
-        case 'inventory':
-          return 'text-[#F6D048]'; // 黄色
-        case 'demophones':
-          return 'text-green-500'; // 绿色
-        case 'customers':
-          return 'text-blue-500'; // 蓝色
-        default:
-          return 'text-[#F6D048]';
+      if (isDarkTheme) {
+        switch(id) {
+          case 'dashboard': return 'text-white';
+          case 'inventory': return 'text-cyan-400';
+          case 'demophones': return 'text-green-400';
+          case 'customers': return 'text-purple-400';
+          default: return 'text-cyan-400';
+        }
+      } else {
+        switch(id) {
+          case 'dashboard': return 'text-white';
+          case 'inventory': return 'text-[#F6D048]';
+          case 'demophones': return 'text-green-500';
+          case 'customers': return 'text-blue-500';
+          default: return 'text-[#F6D048]';
+        }
       }
     };
     return (
       <div onClick={() => setCurrentTab(id)}
         className={`flex flex-col items-center justify-center p-2 md:p-3 rounded-xl md:rounded-full cursor-pointer transition-all duration-300 min-w-[60px] md:min-w-0 ${
-          isActive ? `bg-[#2D2D2D] ${getActiveColor()} shadow-md` : 'text-gray-400 hover:text-gray-800 hover:bg-gray-100'
+          isActive 
+            ? `${isDarkTheme ? 'bg-white/20 shadow-lg shadow-cyan-500/20' : 'bg-[#2D2D2D] shadow-md'} ${getActiveColor()}` 
+            : `${isDarkTheme ? 'text-white/50 hover:text-white hover:bg-white/10' : 'text-gray-400 hover:text-gray-800 hover:bg-gray-100'}`
         }`} title={label}
       >
         <Icon size={20} className="md:w-6 md:h-6" />
@@ -973,45 +1541,45 @@ export default function App() {
     <div className="flex flex-col gap-4 md:gap-6 animate-in fade-in duration-500">
       {/* 统计卡片 - 手机端2列，电脑端4列 */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6">
-        <div className="bg-white rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm flex items-center justify-between border border-white hover:border-gray-100 cursor-pointer mobile-card" onClick={() => navigateToInventory('全部')}>
+        <div className={`rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm flex items-center justify-between border cursor-pointer mobile-card transition-all ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:bg-white/10' : 'bg-white border-white hover:border-gray-100'}`} onClick={() => navigateToInventory('全部')}>
           <div>
-            <p className="text-gray-500 text-xs md:text-sm font-medium mobile-small md:mobile-text">全新机库存</p>
-            <h3 className="text-2xl md:text-3xl font-black text-[#1A1A1A] mt-1 md:mt-2">{dashboardStats.totalQty}<span className="text-xs md:text-sm font-normal text-gray-400 ml-1">台</span></h3>
+            <p className={`text-xs md:text-sm font-medium mobile-small md:mobile-text transition-colors ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>全新机库存</p>
+            <h3 className={`text-2xl md:text-3xl font-black mt-1 md:mt-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>{dashboardStats.totalQty}<span className={`text-xs md:text-sm font-normal ml-1 transition-colors ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>台</span></h3>
           </div>
-          <div className="w-10 h-10 md:w-12 md:h-12 bg-[#EBE9E0] rounded-full flex items-center justify-center text-gray-600"><Package size={20} className="md:w-6 md:h-6" /></div>
+          <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all ${isDarkTheme ? 'bg-cyan-500/20 text-cyan-400 shadow-lg shadow-cyan-500/30' : 'bg-[#EBE9E0] text-gray-600'}`}><Package size={20} className="md:w-6 md:h-6" /></div>
         </div>
-        <div className="bg-white rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm flex items-center justify-between border border-white cursor-pointer hover:border-gray-100 mobile-card" onClick={() => setCurrentTab('demophones')}>
+        <div className={`rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm flex items-center justify-between border cursor-pointer mobile-card transition-all ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:bg-white/10' : 'bg-white border-white hover:border-gray-100'}`} onClick={() => setCurrentTab('demophones')}>
           <div>
-            <p className="text-gray-500 text-xs md:text-sm font-medium mobile-small md:mobile-text">体验机/二手机</p>
-            <h3 className="text-2xl md:text-3xl font-black text-[#1A1A1A] mt-1 md:mt-2">{dashboardStats.demoCount}<span className="text-xs md:text-sm font-normal text-gray-400 ml-1">台</span></h3>
+            <p className={`text-xs md:text-sm font-medium mobile-small md:mobile-text transition-colors ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>体验机/二手机</p>
+            <h3 className={`text-2xl md:text-3xl font-black mt-1 md:mt-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>{dashboardStats.demoCount}<span className={`text-xs md:text-sm font-normal ml-1 transition-colors ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>台</span></h3>
           </div>
-          <div className="w-10 h-10 md:w-12 md:h-12 bg-indigo-50 rounded-full flex items-center justify-center text-indigo-500"><MonitorSmartphone size={20} className="md:w-6 md:h-6" /></div>
+          <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all ${isDarkTheme ? 'bg-purple-500/20 text-purple-400 shadow-lg shadow-purple-500/30' : 'bg-indigo-50 text-indigo-500'}`}><MonitorSmartphone size={20} className="md:w-6 md:h-6" /></div>
         </div>
         <div 
           onClick={() => setShowTodaySalesEdit(true)}
-          className="bg-white rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm flex items-center justify-between border border-white cursor-pointer hover:border-green-200 mobile-card"
+          className={`rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm flex items-center justify-between border cursor-pointer mobile-card transition-all ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:bg-white/10' : 'bg-white border-white hover:border-green-200'}`}
         >
           <div>
-            <p className="text-gray-500 text-xs md:text-sm font-medium mobile-small md:mobile-text">今日售出</p>
-            <h3 className="text-2xl md:text-3xl font-black text-[#1A1A1A] mt-1 md:mt-2">{dashboardStats.todaySales}<span className="text-xs md:text-sm font-normal text-gray-400 ml-1">台</span></h3>
+            <p className={`text-xs md:text-sm font-medium mobile-small md:mobile-text transition-colors ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>今日售出</p>
+            <h3 className={`text-2xl md:text-3xl font-black mt-1 md:mt-2 transition-colors ${isDarkTheme ? 'text-green-400' : 'text-[#1A1A1A]'}`}>{dashboardStats.todaySales}<span className={`text-xs md:text-sm font-normal ml-1 transition-colors ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>台</span></h3>
           </div>
-          <div className="w-10 h-10 md:w-12 md:h-12 bg-green-50 rounded-full flex items-center justify-center text-green-600"><TrendingUp size={20} className="md:w-6 md:h-6" /></div>
+          <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all ${isDarkTheme ? 'bg-green-500/20 text-green-400 shadow-lg shadow-green-500/30' : 'bg-green-50 text-green-600'}`}><TrendingUp size={20} className="md:w-6 md:h-6" /></div>
         </div>
-        <div className="bg-white rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm flex items-center justify-between border border-white cursor-pointer hover:border-blue-100 mobile-card" onClick={() => setCurrentTab('customers')}>
+        <div className={`rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-sm flex items-center justify-between border cursor-pointer mobile-card transition-all ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:bg-white/10' : 'bg-white border-white hover:border-blue-100'}`} onClick={() => setCurrentTab('customers')}>
           <div>
-            <p className="text-gray-500 text-xs md:text-sm font-medium mobile-small md:mobile-text">当月售出</p>
-            <h3 className="text-2xl md:text-3xl font-black text-blue-500 mt-1 md:mt-2">{dashboardStats.monthSales}<span className="text-xs md:text-sm font-normal text-gray-400 ml-1">台</span></h3>
+            <p className={`text-xs md:text-sm font-medium mobile-small md:mobile-text transition-colors ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>当月售出</p>
+            <h3 className={`text-2xl md:text-3xl font-black mt-1 md:mt-2 transition-colors ${isDarkTheme ? 'text-blue-400' : 'text-blue-500'}`}>{dashboardStats.monthSales}<span className={`text-xs md:text-sm font-normal ml-1 transition-colors ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>台</span></h3>
           </div>
-          <div className="w-10 h-10 md:w-12 md:h-12 bg-blue-50 rounded-full flex items-center justify-center text-blue-500"><TrendingUp size={20} className="md:w-6 md:h-6" /></div>
+          <div className={`w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all ${isDarkTheme ? 'bg-blue-500/20 text-blue-400 shadow-lg shadow-blue-500/30' : 'bg-blue-50 text-blue-500'}`}><TrendingUp size={20} className="md:w-6 md:h-6" /></div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
         {/* 体验机库存总览 - 柱状图 */}
-        <div className="bg-white rounded-2xl md:rounded-[2rem] p-4 md:p-6 shadow-sm relative overflow-hidden flex flex-col min-h-[300px] md:min-h-[340px] mobile-card">
-          <div className="absolute top-0 right-0 w-32 h-32 md:w-64 md:h-64 bg-green-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none"></div>
-          <h2 className="text-lg md:text-xl font-bold mb-4 md:mb-6 relative z-10 flex items-center gap-2">
-            <MonitorSmartphone className="text-green-500 w-5 h-5 md:w-6 md:h-6"/> 体验机库存总览
+        <div className={`rounded-2xl md:rounded-[2rem] p-4 md:p-6 shadow-sm relative overflow-hidden flex flex-col min-h-[300px] md:min-h-[340px] mobile-card transition-all ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.4)]' : 'bg-white'}`}>
+          <div className={`absolute top-0 right-0 w-32 h-32 md:w-64 md:h-64 rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none transition-colors ${isDarkTheme ? 'bg-green-400' : 'bg-green-500'}`}></div>
+          <h2 className={`text-lg md:text-xl font-bold mb-4 md:mb-6 relative z-10 flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
+            <MonitorSmartphone className={`w-5 h-5 md:w-6 md:h-6 transition-colors ${isDarkTheme ? 'text-green-400' : 'text-green-500'}`}/> 体验机库存总览
           </h2>
           
           {/* 柱状图区域 */}
@@ -1082,19 +1650,19 @@ export default function App() {
             </div>
             
             {/* 底部说明 */}
-            <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
-              <span className="text-xs text-gray-400">总库存 {dashboardStats.demoCount} 台</span>
-              <span className="text-xs text-gray-400 flex items-center gap-1">
+            <div className={`mt-4 pt-4 border-t flex justify-between items-center transition-colors ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
+              <span className={`text-xs transition-colors ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>总库存 {dashboardStats.demoCount} 台</span>
+              <span className={`text-xs flex items-center gap-1 transition-colors ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>
                 点击柱状图查看详情 <ArrowUpRight size={12} />
               </span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl md:rounded-[2rem] p-4 md:p-8 shadow-sm relative overflow-hidden flex flex-col mobile-card">
-          <div className="absolute top-0 right-0 w-32 h-32 md:w-64 md:h-64 bg-[#F6D048] rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none"></div>
-          <h2 className="text-lg md:text-xl font-bold mb-4 md:mb-6 relative z-10 flex items-center gap-2">
-            <Package className="text-[#F6D048] w-5 h-5 md:w-6 md:h-6"/> 新机库区总览
+        <div className={`rounded-2xl md:rounded-[2rem] p-4 md:p-8 shadow-sm relative overflow-hidden flex flex-col mobile-card transition-all ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.4)]' : 'bg-white'}`}>
+          <div className={`absolute top-0 right-0 w-32 h-32 md:w-64 md:h-64 rounded-full mix-blend-multiply filter blur-3xl opacity-20 pointer-events-none transition-colors ${isDarkTheme ? 'bg-cyan-400' : 'bg-[#F6D048]'}`}></div>
+          <h2 className={`text-lg md:text-xl font-bold mb-4 md:mb-6 relative z-10 flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
+            <Package className={`w-5 h-5 md:w-6 md:h-6 transition-colors ${isDarkTheme ? 'text-cyan-400' : 'text-[#F6D048]'}`}/> 新机库区总览
           </h2>
           
           {/* 柱状图区域 */}
@@ -1163,53 +1731,53 @@ export default function App() {
             </div>
             
             {/* 底部说明 */}
-            <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
-              <span className="text-xs text-gray-400">总库存 {dashboardStats.totalQty} 台</span>
-              <span className="text-xs text-gray-400 flex items-center gap-1">
+            <div className={`mt-4 pt-4 border-t flex justify-between items-center transition-colors ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
+              <span className={`text-xs transition-colors ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>总库存 {dashboardStats.totalQty} 台</span>
+              <span className={`text-xs flex items-center gap-1 transition-colors ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>
                 点击柱状图查看详情 <ArrowUpRight size={12} />
               </span>
             </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl md:rounded-[2rem] p-4 md:p-8 shadow-sm relative overflow-hidden flex flex-col mobile-card">
-          <div className="absolute top-0 right-0 w-32 h-32 md:w-64 md:h-64 bg-indigo-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10 pointer-events-none"></div>
-          <h2 className="text-lg md:text-xl font-bold mb-4 md:mb-8 relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-2">
+        <div className={`rounded-2xl md:rounded-[2rem] p-4 md:p-8 shadow-sm relative overflow-hidden flex flex-col mobile-card transition-all ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.4)]' : 'bg-white'}`}>
+          <div className={`absolute top-0 right-0 w-32 h-32 md:w-64 md:h-64 rounded-full mix-blend-multiply filter blur-3xl opacity-10 pointer-events-none transition-colors ${isDarkTheme ? 'bg-purple-400' : 'bg-indigo-500'}`}></div>
+          <h2 className={`text-lg md:text-xl font-bold mb-4 md:mb-8 relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
             <div className="flex items-center gap-2">
-              <MonitorSmartphone className="text-indigo-500 w-5 h-5 md:w-6 md:h-6"/> 体验机/二手资产分布
+              <MonitorSmartphone className={`w-5 h-5 md:w-6 md:h-6 transition-colors ${isDarkTheme ? 'text-purple-400' : 'text-indigo-500'}`}/> 体验机/二手资产分布
             </div>
             <div className="text-left md:text-right">
-              <p className="text-xs text-gray-400 font-normal">总预估资产估值</p>
-              <p className="text-base md:text-lg font-black text-[#1A1A1A]">¥{dashboardStats.demoTotalValue.toLocaleString()}</p>
+              <p className={`text-xs font-normal transition-colors ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>总预估资产估值</p>
+              <p className={`text-base md:text-lg font-black transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>¥{dashboardStats.demoTotalValue.toLocaleString()}</p>
             </div>
           </h2>
           
           <div className="space-y-6 md:space-y-8 relative z-10 flex-1">
             <div>
               <div className="flex justify-between text-xs md:text-sm mb-2 md:mb-3">
-                <span className="font-bold text-gray-700 flex items-center gap-1"><Battery size={14} className="md:w-4 md:h-4"/> 电池健康度状况</span>
+                <span className={`font-bold flex items-center gap-1 transition-colors ${isDarkTheme ? 'text-white/70' : 'text-gray-700'}`}><Battery size={14} className="md:w-4 md:h-4"/> 电池健康度状况</span>
               </div>
-              <div className="flex w-full h-3 md:h-4 rounded-full overflow-hidden bg-gray-100 mb-2 gap-0.5">
+              <div className={`flex w-full h-3 md:h-4 rounded-full overflow-hidden mb-2 gap-0.5 transition-colors ${isDarkTheme ? 'bg-white/10' : 'bg-gray-100'}`}>
                 <div className="bg-green-500 transition-all duration-1000" style={{ width: `${dashboardStats.demoCount ? (dashboardStats.demoBatteryStats.excellent / dashboardStats.demoCount * 100) : 0}%` }}></div>
                 <div className="bg-[#F6D048] transition-all duration-1000" style={{ width: `${dashboardStats.demoCount ? (dashboardStats.demoBatteryStats.good / dashboardStats.demoCount * 100) : 0}%` }}></div>
                 <div className="bg-red-500 transition-all duration-1000" style={{ width: `${dashboardStats.demoCount ? (dashboardStats.demoBatteryStats.warning / dashboardStats.demoCount * 100) : 0}%` }}></div>
               </div>
-              <div className="flex flex-wrap justify-between text-xs text-gray-500 gap-1">
-                <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-green-500"></div> 极佳: {dashboardStats.demoBatteryStats.excellent}台</span>
-                <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-[#F6D048]"></div> 良好: {dashboardStats.demoBatteryStats.good}台</span>
-                <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-red-500"></div> 留意: {dashboardStats.demoBatteryStats.warning}台</span>
+              <div className="flex flex-wrap justify-between text-xs gap-1">
+                <span className={`flex items-center gap-1 transition-colors ${isDarkTheme ? 'text-white/50' : 'text-gray-500'}`}><div className="w-2 h-2 rounded-full bg-green-500"></div> 极佳: {dashboardStats.demoBatteryStats.excellent}台</span>
+                <span className={`flex items-center gap-1 transition-colors ${isDarkTheme ? 'text-white/50' : 'text-gray-500'}`}><div className="w-2 h-2 rounded-full bg-[#F6D048]"></div> 良好: {dashboardStats.demoBatteryStats.good}台</span>
+                <span className={`flex items-center gap-1 transition-colors ${isDarkTheme ? 'text-white/50' : 'text-gray-500'}`}><div className="w-2 h-2 rounded-full bg-red-500"></div> 留意: {dashboardStats.demoBatteryStats.warning}台</span>
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs md:text-sm mb-2 md:mb-3">
-                <span className="font-bold text-gray-700 flex items-center gap-1"><ShieldCheck size={14} className="md:w-4 md:h-4"/> 保修期状态占比</span>
+                <span className={`font-bold flex items-center gap-1 transition-colors ${isDarkTheme ? 'text-white/70' : 'text-gray-700'}`}><ShieldCheck size={14} className="md:w-4 md:h-4"/> 保修期状态占比</span>
               </div>
-              <div className="flex w-full h-3 md:h-4 rounded-full overflow-hidden bg-gray-100 mb-2 gap-0.5">
+              <div className={`flex w-full h-3 md:h-4 rounded-full overflow-hidden mb-2 gap-0.5 transition-colors ${isDarkTheme ? 'bg-white/10' : 'bg-gray-100'}`}>
                 <div className="bg-blue-400 transition-all duration-1000" style={{ width: `${dashboardStats.demoCount ? (dashboardStats.demoWarrantyStats.in / dashboardStats.demoCount * 100) : 0}%` }}></div>
                 <div className="bg-gray-400 transition-all duration-1000" style={{ width: `${dashboardStats.demoCount ? (dashboardStats.demoWarrantyStats.out / dashboardStats.demoCount * 100) : 0}%` }}></div>
               </div>
-              <div className="flex justify-between text-xs text-gray-500">
+              <div className={`flex justify-between text-xs transition-colors ${isDarkTheme ? 'text-white/50' : 'text-gray-500'}`}>
                 <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-blue-400"></div> 官方在保: {dashboardStats.demoWarrantyStats.in}台</span>
                 <span className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-gray-400"></div> 已过保修: {dashboardStats.demoWarrantyStats.out}台</span>
               </div>
@@ -1230,8 +1798,8 @@ export default function App() {
     const [editWarranty, setEditWarranty] = useState(demo.warranty);
     const [editPrice, setEditPrice] = useState(demo.price.toString());
     
-    const batColor = demo.battery >= 95 ? 'bg-green-500' : demo.battery >= 85 ? 'bg-green-400' : 'bg-red-500';
-    const editBatColor = parseInt(editBattery) >= 95 ? 'bg-green-500' : parseInt(editBattery) >= 85 ? 'bg-green-400' : 'bg-red-500';
+    const batColor = demo.battery >= 95 ? (isDarkTheme ? 'bg-green-400 shadow-[0_0_8px_rgba(34,197,94,0.5)]' : 'bg-green-500') : demo.battery >= 85 ? (isDarkTheme ? 'bg-green-300 shadow-[0_0_8px_rgba(34,197,94,0.3)]' : 'bg-green-400') : (isDarkTheme ? 'bg-red-400 shadow-[0_0_8px_rgba(239,68,68,0.5)]' : 'bg-red-500');
+    const editBatColor = parseInt(editBattery) >= 95 ? (isDarkTheme ? 'bg-green-400 shadow-[0_0_8px_rgba(34,197,94,0.5)]' : 'bg-green-500') : parseInt(editBattery) >= 85 ? (isDarkTheme ? 'bg-green-300 shadow-[0_0_8px_rgba(34,197,94,0.3)]' : 'bg-green-400') : (isDarkTheme ? 'bg-red-400 shadow-[0_0_8px_rgba(239,68,68,0.5)]' : 'bg-red-500');
     
     const handleSave = async () => {
       try {
@@ -1265,26 +1833,26 @@ export default function App() {
     
     return (
       <div 
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200"
+        className={`fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200 ${isDarkTheme ? 'bg-black/80 backdrop-blur-sm' : 'bg-black/70 backdrop-blur-md'}`}
         onClick={onClose}
       >
         <div 
-          className="bg-white rounded-[1.5rem] p-6 md:p-8 w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto"
+          className={`rounded-[1.5rem] p-6 md:p-8 w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto transition-all ${isDarkTheme ? 'bg-[#1e293b] border border-white/10' : 'bg-white'}`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* 弹窗头部 */}
           <div className="flex justify-between items-start mb-6">
             <div>
-              <h3 className="text-xl md:text-2xl font-bold text-[#1A1A1A] flex items-center gap-2">
+              <h3 className={`text-xl md:text-2xl font-bold flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
                 {isEditing ? '编辑体验机' : '体验机详情'}
               </h3>
-              <p className="text-sm text-green-600 font-medium mt-1">{demo.model}</p>
+              <p className={`text-sm font-medium mt-1 ${isDarkTheme ? 'text-green-400' : 'text-green-600'}`}>{demo.model}</p>
             </div>
             <div className="flex items-center gap-2">
               {!isEditing && (
                 <button 
                   onClick={() => setIsEditing(true)}
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-green-100 text-green-600 hover:bg-green-500 hover:text-white transition-colors"
+                  className={`w-10 h-10 flex items-center justify-center rounded-full transition-colors ${isDarkTheme ? 'bg-green-500/20 text-green-400 hover:bg-green-500 hover:text-black' : 'bg-green-100 text-green-600 hover:bg-green-500 hover:text-white'}`}
                   title="编辑"
                 >
                   <Edit size={18} />
@@ -1297,7 +1865,7 @@ export default function App() {
                       onDelete(demo.id);
                     }
                   }}
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-red-100 text-red-500 hover:bg-red-500 hover:text-white transition-colors"
+                  className={`w-10 h-10 flex items-center justify-center rounded-full transition-colors ${isDarkTheme ? 'bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white' : 'bg-red-100 text-red-500 hover:bg-red-500 hover:text-white'}`}
                   title="删除"
                 >
                   <Trash2 size={18} />
@@ -1305,7 +1873,7 @@ export default function App() {
               )}
               <button 
                 onClick={isEditing ? handleCancel : onClose}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
+                className={`w-10 h-10 flex items-center justify-center rounded-full transition-colors ${isDarkTheme ? 'bg-white/10 text-white/70 hover:bg-white/20' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
                 title={isEditing ? '取消' : '关闭'}
               >
                 <X size={18} />
@@ -1316,44 +1884,44 @@ export default function App() {
           {/* 弹窗内容 */}
           <div className="space-y-4">
             {/* 配置信息 */}
-            <div className="bg-gray-50 rounded-xl p-4">
+            <div className={`rounded-xl p-4 ${isDarkTheme ? 'bg-white/5' : 'bg-gray-50'}`}>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm text-gray-400">颜色</span>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>颜色</span>
                 {isEditing ? (
                   <input
                     type="text"
                     value={editColor}
                     onChange={(e) => setEditColor(e.target.value)}
-                    className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 w-32 text-right"
+                    className={`px-3 py-1.5 border rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 w-32 text-right ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:ring-green-400' : 'border-gray-200 text-gray-800 focus:ring-green-500'}`}
                   />
                 ) : (
-                  <span className="font-semibold text-gray-800">{demo.color}</span>
+                  <span className={`font-semibold ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>{demo.color}</span>
                 )}
               </div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm text-gray-400">容量</span>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>容量</span>
                 {isEditing ? (
                   <input
                     type="text"
                     value={editCapacity}
                     onChange={(e) => setEditCapacity(e.target.value)}
-                    className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 w-32 text-right"
+                    className={`px-3 py-1.5 border rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 w-32 text-right ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:ring-green-400' : 'border-gray-200 text-gray-800 focus:ring-green-500'}`}
                   />
                 ) : (
-                  <span className="font-semibold text-gray-800">{demo.capacity}</span>
+                  <span className={`font-semibold ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>{demo.capacity}</span>
                 )}
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-400">SN码</span>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>SN码</span>
                 {isEditing ? (
                   <input
                     type="text"
                     value={editSN}
                     onChange={(e) => setEditSN(e.target.value)}
-                    className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-mono font-bold text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 w-40 text-right"
+                    className={`px-3 py-1.5 border rounded-lg text-sm font-mono font-bold focus:outline-none focus:ring-2 w-40 text-right ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:ring-green-400' : 'border-gray-200 text-gray-700 focus:ring-green-500'}`}
                   />
                 ) : (
-                  <span className="font-mono text-sm font-bold text-gray-700 bg-white px-3 py-1 rounded-lg">
+                  <span className={`font-mono text-sm font-bold px-3 py-1 rounded-lg ${isDarkTheme ? 'bg-white/10 text-white/80' : 'bg-white text-gray-700'}`}>
                     {demo.sn}
                   </span>
                 )}
@@ -1361,9 +1929,9 @@ export default function App() {
             </div>
             
             {/* 电池信息 */}
-            <div className="bg-gray-50 rounded-xl p-4">
+            <div className={`rounded-xl p-4 ${isDarkTheme ? 'bg-white/5' : 'bg-gray-50'}`}>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-400">电池健康度</span>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>电池健康度</span>
                 {isEditing ? (
                   <div className="flex items-center gap-3">
                     <input
@@ -1372,17 +1940,17 @@ export default function App() {
                       max="100"
                       value={editBattery}
                       onChange={(e) => setEditBattery(e.target.value)}
-                      className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-green-500 w-16 text-right"
+                      className={`px-3 py-1.5 border rounded-lg text-sm font-bold focus:outline-none focus:ring-2 w-16 text-right ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:ring-green-400' : 'border-gray-200 text-gray-800 focus:ring-green-500'}`}
                     />
-                    <span className="text-sm font-bold text-gray-800">%</span>
-                    <div className="w-20 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <span className={`text-sm font-bold ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>%</span>
+                    <div className={`w-20 h-2 rounded-full overflow-hidden ${isDarkTheme ? 'bg-white/10' : 'bg-gray-200'}`}>
                       <div className={`h-full rounded-full ${editBatColor}`} style={{ width: `${Math.min(100, Math.max(0, parseInt(editBattery) || 0))}%` }}></div>
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-center gap-3">
-                    <span className="text-lg font-bold text-green-600">{demo.battery}%</span>
-                    <div className="w-20 h-2 bg-gray-200 rounded-full overflow-hidden">
+                    <span className={`text-lg font-bold ${isDarkTheme ? 'text-green-400' : 'text-green-600'}`}>{demo.battery}%</span>
+                    <div className={`w-20 h-2 rounded-full overflow-hidden ${isDarkTheme ? 'bg-white/10' : 'bg-gray-200'}`}>
                       <div className={`h-full rounded-full ${batColor}`} style={{ width: `${demo.battery}%` }}></div>
                     </div>
                   </div>
@@ -1391,19 +1959,19 @@ export default function App() {
             </div>
             
             {/* 保修信息 */}
-            <div className="bg-gray-50 rounded-xl p-4">
+            <div className={`rounded-xl p-4 ${isDarkTheme ? 'bg-white/5' : 'bg-gray-50'}`}>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-400">保修状态</span>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>保修状态</span>
                 {isEditing ? (
                   <input
                     type="text"
                     value={editWarranty}
                     onChange={(e) => setEditWarranty(e.target.value)}
                     placeholder="如：2026-01-01"
-                    className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-green-500 w-40 text-right"
+                    className={`px-3 py-1.5 border rounded-lg text-sm font-medium focus:outline-none focus:ring-2 w-40 text-right ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:ring-green-400' : 'border-gray-200 focus:ring-green-500'}`}
                   />
                 ) : (
-                  <span className={`font-medium ${demo.warranty.includes('过保') ? 'text-red-500' : 'text-green-600'}`}>
+                  <span className={`font-medium ${demo.warranty.includes('过保') ? (isDarkTheme ? 'text-red-400' : 'text-red-500') : (isDarkTheme ? 'text-green-400' : 'text-green-600')}`}>
                     {demo.warranty.includes('过保') ? '已过保' : demo.warranty}
                   </span>
                 )}
@@ -1411,21 +1979,21 @@ export default function App() {
             </div>
             
             {/* 售价 */}
-            <div className="bg-green-50 rounded-xl p-4 border border-green-200">
+            <div className={`rounded-xl p-4 border ${isDarkTheme ? 'bg-green-500/10 border-green-500/30' : 'bg-green-50 border-green-200'}`}>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-green-700 font-medium">报价</span>
+                <span className={`text-sm font-medium ${isDarkTheme ? 'text-green-400' : 'text-green-700'}`}>报价</span>
                 {isEditing ? (
                   <div className="flex items-center gap-1">
-                    <span className="text-sm font-bold text-green-600">¥</span>
+                    <span className={`text-sm font-bold ${isDarkTheme ? 'text-green-400' : 'text-green-600'}`}>¥</span>
                     <input
                       type="number"
                       value={editPrice}
                       onChange={(e) => setEditPrice(e.target.value)}
-                      className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-black text-[#1A1A1A] focus:outline-none focus:ring-2 focus:ring-green-500 w-28 text-right"
+                      className={`px-3 py-1.5 border rounded-lg text-sm font-black focus:outline-none focus:ring-2 w-28 text-right ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:ring-green-400' : 'border-gray-200 text-[#1A1A1A] focus:ring-green-500'}`}
                     />
                   </div>
                 ) : (
-                  <span className="text-2xl font-black text-green-600">¥{demo.price.toLocaleString()}</span>
+                  <span className={`text-2xl font-black ${isDarkTheme ? 'text-green-400' : 'text-green-600'}`}>¥{demo.price.toLocaleString()}</span>
                 )}
               </div>
             </div>
@@ -1434,7 +2002,7 @@ export default function App() {
             {isEditing && (
               <button
                 onClick={handleSave}
-                className="w-full py-3 bg-green-500 text-white font-bold rounded-xl hover:bg-green-600 transition-colors flex items-center justify-center gap-2 shadow-lg shadow-green-500/30"
+                className={`w-full py-3 font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg ${isDarkTheme ? 'bg-green-500 text-black hover:bg-green-400 shadow-green-500/30' : 'bg-green-500 text-white hover:bg-green-600 shadow-green-500/30'}`}
               >
                 <CheckCircle2 size={20} />
                 保存修改
@@ -1560,14 +2128,14 @@ export default function App() {
     // 全部页面 - 型号卡片网格，点击跳转详情
     if (inventoryFilter === '全部') {
       return (
-        <div className="bg-[#EBE9E0] flex-1 animate-in fade-in duration-500 flex flex-col gap-3 md:gap-4">
+        <div className={`flex-1 animate-in fade-in duration-500 flex flex-col gap-3 md:gap-4 ${isDarkTheme ? '' : 'bg-[#EBE9E0]'}`}>
           {/* 顶部标题栏 */}
           <div className="flex justify-between items-center">
-            <h2 className="text-lg md:text-xl font-bold text-[#1A1A1A] flex items-center gap-2">
-              <Smartphone className="text-[#F6D048]" size={24} />
+            <h2 className={`text-lg md:text-xl font-bold flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
+              <Smartphone className={`transition-colors ${isDarkTheme ? 'text-cyan-400' : 'text-[#F6D048]'}`} size={24} />
               全部型号库存
             </h2>
-            <button onClick={() => setShowConfigPanel(true)} className="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full text-sm font-medium bg-[#F6D048] text-black hover:bg-[#e0bb37] transition-all mobile-btn shadow-lg shadow-yellow-500/30">
+            <button onClick={() => setShowConfigPanel(true)} className={`w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full text-sm font-medium transition-all mobile-btn ${isDarkTheme ? 'bg-cyan-500 text-white shadow-lg shadow-cyan-500/30 hover:bg-cyan-400' : 'bg-[#F6D048] text-black hover:bg-[#e0bb37] shadow-lg shadow-yellow-500/30'}`}>
               <Settings size={18} className="flex-shrink-0" />
             </button>
           </div>
@@ -1583,30 +2151,30 @@ export default function App() {
                 <div 
                   key={model} 
                   onClick={() => setInventoryFilter(model)}
-                  className="bg-white rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-md hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer group min-h-[160px] md:min-h-[180px] border border-gray-100"
+                  className={`rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-md hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer group min-h-[160px] md:min-h-[180px] border ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border-white/10 hover:bg-white/10' : 'bg-white border-gray-100'}`}
                 >
                   {/* 内容 */}
                   <div className="flex flex-col items-center justify-center h-full">
                     {/* 手机图标 + 型号 */}
                     <div className="flex flex-col items-center mb-3 md:mb-4">
-                      <Smartphone size={32} className="mb-2 md:w-9 md:h-9 text-[#F6D048]" />
-                      <span className="text-base md:text-lg font-bold text-center leading-tight text-[#1A1A1A]">
+                      <Smartphone size={32} className={`mb-2 md:w-9 md:h-9 transition-colors ${isDarkTheme ? 'text-cyan-400' : 'text-[#F6D048]'}`} />
+                      <span className={`text-base md:text-lg font-bold text-center leading-tight transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
                         {model.replace('iPhone ', '')}
                       </span>
                     </div>
                     
                     {/* 库存数量 */}
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-4xl md:text-5xl font-black text-[#F6D048]">
+                      <span className={`text-4xl md:text-5xl font-black transition-colors ${isDarkTheme ? 'text-cyan-400' : 'text-[#F6D048]'}`}>
                         {totalQty}
                       </span>
-                      <span className="text-sm md:text-base font-medium text-gray-400">台</span>
+                      <span className={`text-sm md:text-base font-medium transition-colors ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>台</span>
                     </div>
                   </div>
                   
                   {/* 悬停指示器 */}
                   <div className="absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <div className="w-8 h-1 bg-yellow-200 rounded-full"></div>
+                    <div className={`w-8 h-1 rounded-full transition-colors ${isDarkTheme ? 'bg-cyan-400/50' : 'bg-yellow-200'}`}></div>
                   </div>
                 </div>
               );
@@ -1644,22 +2212,22 @@ export default function App() {
     
     return (
       <div 
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md"
+        className={`fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md ${isDarkTheme ? 'bg-black/80' : 'bg-black/70'}`}
         onClick={() => setInventoryFilter('全部')}
       >
         <div 
-          className="bg-white rounded-[1.5rem] p-6 md:p-8 w-full max-w-2xl max-h-[85vh] overflow-y-auto shadow-2xl"
+          className={`rounded-[1.5rem] p-6 md:p-8 w-full max-w-2xl max-h-[85vh] overflow-y-auto shadow-2xl ${isDarkTheme ? 'bg-[#1e293b] border border-white/10' : 'bg-white'}`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* 弹窗头部 */}
-          <div className="flex justify-between items-start mb-6 border-b border-gray-100 pb-4">
+          <div className={`flex justify-between items-start mb-6 border-b pb-4 ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
             <div>
-              <h3 className="text-xl md:text-2xl font-bold text-[#1A1A1A] flex items-center gap-2">
-                <Smartphone className="text-[#F6D048]" size={24} />
-                <span className="text-[#F6D048]">{model}</span>
+              <h3 className={`text-xl md:text-2xl font-bold flex items-center gap-2 ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
+                <Smartphone className={`${isDarkTheme ? 'text-cyan-400' : 'text-[#F6D048]'}`} size={24} />
+                <span className={`${isDarkTheme ? 'text-cyan-400' : 'text-[#F6D048]'}`}>{model}</span>
               </h3>
-              <p className="text-sm text-gray-400 mt-1">
-                共 <span className="text-[#F6D048] font-bold">{totalQty}</span> 台库存 · 点击数量可直接编辑
+              <p className={`text-sm mt-1 ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>
+                共 <span className={`font-bold ${isDarkTheme ? 'text-cyan-400' : 'text-[#F6D048]'}`}>{totalQty}</span> 台库存 · 点击数量可直接编辑
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -1672,7 +2240,7 @@ export default function App() {
               </button>
               <button 
                 onClick={() => setInventoryFilter('全部')}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
+                className={`w-10 h-10 flex items-center justify-center rounded-full transition-colors ${isDarkTheme ? 'bg-white/10 text-white/70 hover:bg-white/20' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
                 title="关闭"
               >
                 <X size={18} />
@@ -1683,16 +2251,16 @@ export default function App() {
           {/* 库存表格 */}
           <div className="overflow-x-auto">
             <table className="w-full text-xs md:text-sm text-left">
-              <thead className="text-gray-400 bg-gray-50/50 rounded-lg">
+              <thead className={`rounded-lg ${isDarkTheme ? 'text-white/50 bg-white/5' : 'text-gray-400 bg-gray-50/50'}`}>
                 <tr>
-                  <th className="py-2 md:py-3 px-2 md:px-4 rounded-l-xl font-medium text-xs md:text-sm">颜色 \ 容量</th>
-                  {modelCapacities.map(cap => <th key={cap} className="py-2 md:py-3 px-2 md:px-4 font-medium text-center text-xs md:text-sm">{cap}</th>)}
+                  <th className={`py-2 md:py-3 px-2 md:px-4 rounded-l-xl font-medium text-xs md:text-sm ${isDarkTheme ? 'text-white/70' : ''}`}>颜色 \ 容量</th>
+                  {modelCapacities.map(cap => <th key={cap} className={`py-2 md:py-3 px-2 md:px-4 font-medium text-center text-xs md:text-sm ${isDarkTheme ? 'text-white/70' : ''}`}>{cap}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {modelColors.map((color) => (
-                  <tr key={color} className="border-b border-gray-50 last:border-0 hover:bg-[#F8F7F4] transition-colors">
-                    <td className="py-3 md:py-4 px-2 md:px-4 font-medium text-gray-700 flex items-center gap-1.5 md:gap-2 text-xs md:text-sm">
+                  <tr key={color} className={`last:border-0 transition-colors ${isDarkTheme ? 'border-b border-white/5 hover:bg-white/5' : 'border-b border-gray-50 hover:bg-[#F8F7F4]'}`}>
+                    <td className={`py-3 md:py-4 px-2 md:px-4 font-medium flex items-center gap-1.5 md:gap-2 text-xs md:text-sm ${isDarkTheme ? 'text-white/80' : 'text-gray-700'}`}>
                       <div className={`w-2.5 h-2.5 md:w-3 md:h-3 rounded-full border border-gray-200 shadow-sm flex-shrink-0 ${
                         color.includes('黑') ? 'bg-[#3b3b3b]' : 
                         color.includes('白') || color.includes('云') ? 'bg-[#f4f4f4]' : 
@@ -1728,7 +2296,7 @@ export default function App() {
                           ) : hasStock ? (
                             <span 
                               onClick={() => startEdit(model, color, cap, qty)}
-                              className={`inline-flex items-center justify-center w-10 h-8 md:w-12 md:h-9 rounded-lg md:rounded-xl text-sm md:text-base font-black cursor-pointer hover:scale-110 transition-all shadow-sm touch-target ${isLowStock ? 'bg-red-100 text-red-600 ring-2 ring-red-200' : 'bg-[#F6D048] text-black shadow-[0_2px_8px_rgba(246,208,72,0.4)]'}`}
+                              className={`inline-flex items-center justify-center w-10 h-8 md:w-12 md:h-9 rounded-lg md:rounded-xl text-sm md:text-base font-black cursor-pointer hover:scale-110 transition-all shadow-sm touch-target ${isLowStock ? (isDarkTheme ? 'bg-red-500/20 text-red-400 ring-2 ring-red-500/30' : 'bg-red-100 text-red-600 ring-2 ring-red-200') : (isDarkTheme ? 'bg-cyan-500 text-black shadow-[0_2px_8px_rgba(6,182,212,0.4)]' : 'bg-[#F6D048] text-black shadow-[0_2px_8px_rgba(246,208,72,0.4)]')}`}
                               title="点击编辑"
                             >
                               {qty}
@@ -1736,7 +2304,7 @@ export default function App() {
                           ) : (
                             <span 
                               onClick={() => startEdit(model, color, cap, qty)}
-                              className="inline-flex items-center justify-center w-8 h-7 md:w-10 md:h-8 rounded-md md:rounded-lg text-xs md:text-sm text-gray-300 cursor-pointer hover:bg-gray-100 hover:text-gray-400 transition-colors touch-target"
+                              className={`inline-flex items-center justify-center w-8 h-7 md:w-10 md:h-8 rounded-md md:rounded-lg text-xs md:text-sm cursor-pointer transition-colors touch-target ${isDarkTheme ? 'text-white/20 hover:bg-white/5 hover:text-white/30' : 'text-gray-300 hover:bg-gray-100 hover:text-gray-400'}`}
                               title="点击编辑"
                             >
                               -
@@ -1752,16 +2320,16 @@ export default function App() {
           </div>
           
           {/* 底部操作 */}
-          <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
+          <div className={`flex justify-end gap-3 mt-6 pt-4 border-t ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
             <button 
               onClick={() => deleteModel(model)}
-              className="px-4 py-2 text-sm font-medium text-red-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
+              className={`px-4 py-2 text-sm font-medium rounded-xl transition-colors ${isDarkTheme ? 'text-red-400 hover:text-red-300 hover:bg-red-500/10' : 'text-red-500 hover:text-red-600 hover:bg-red-50'}`}
             >
               删除此型号
             </button>
             <button 
               onClick={() => setInventoryFilter('全部')}
-              className="px-6 py-2 text-sm font-medium bg-[#F6D048] text-black hover:bg-[#e0bb37] rounded-xl transition-colors"
+              className={`px-6 py-2 text-sm font-medium rounded-xl transition-colors ${isDarkTheme ? 'bg-cyan-500 text-black hover:bg-cyan-400 shadow-lg shadow-cyan-500/30' : 'bg-[#F6D048] text-black hover:bg-[#e0bb37]'}`}
             >
               完成
             </button>
@@ -1902,24 +2470,24 @@ export default function App() {
       const totalValue = modelDemos.reduce((sum, d) => sum + d.price, 0);
       
       return (
-        <div className="bg-[#EBE9E0] flex-1 flex flex-col gap-3 md:gap-4 animate-in fade-in duration-500">
+        <div className={`flex-1 flex flex-col gap-3 md:gap-4 animate-in fade-in duration-500 ${isDarkTheme ? 'bg-[#121921]' : 'bg-[#EBE9E0]'}`}>
           {/* 标题栏 */}
           <div className="flex items-center gap-3">
             <button 
               onClick={() => setSelectedDemoModelView('')}
-              className="p-2 bg-white rounded-full shadow-sm hover:bg-gray-50 transition-colors touch-target"
+              className={`p-2 rounded-full shadow-sm transition-all touch-target hover:scale-105 ${isDarkTheme ? 'bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 hover:shadow-[0_0_20px_rgba(34,197,94,0.3)]' : 'bg-white hover:bg-gray-50 text-gray-600'}`}
             >
-              <ArrowLeft size={20} className="md:w-6 md:h-6 text-gray-600" />
+              <ArrowLeft size={20} className={`md:w-6 md:h-6 ${isDarkTheme ? 'text-green-400' : 'text-gray-600'}`} />
             </button>
             <div className="flex-1">
-              <h2 className="text-xl md:text-2xl font-bold text-[#1A1A1A] flex items-center gap-2">
-                <MonitorSmartphone className="text-green-500" size={24} />
-                <span className="text-green-600">
+              <h2 className={`text-xl md:text-2xl font-bold flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
+                <MonitorSmartphone className={`${isDarkTheme ? 'text-green-400 drop-shadow-[0_0_8px_rgba(34,197,94,0.5)]' : 'text-green-500'}`} size={24} />
+                <span className={`${isDarkTheme ? 'text-green-400 drop-shadow-[0_0_8px_rgba(34,197,94,0.5)]' : 'text-green-600'}`}>
                   {selectedDemoModelView}
                 </span>
               </h2>
-              <p className="text-xs text-gray-500 mt-1">
-                共 <span className="text-green-600 font-semibold">{modelDemos.length}</span> 台 · 总估值 <span className="text-green-600 font-semibold">¥{totalValue.toLocaleString()}</span>
+              <p className={`text-xs mt-1 ${isDarkTheme ? 'text-white/50' : 'text-gray-500'}`}>
+                共 <span className={`font-semibold ${isDarkTheme ? 'text-green-400' : 'text-green-600'}`}>{modelDemos.length}</span> 台 · 总估值 <span className={`font-semibold ${isDarkTheme ? 'text-green-400' : 'text-green-600'}`}>¥{totalValue.toLocaleString()}</span>
               </p>
             </div>
           </div>
@@ -1928,36 +2496,36 @@ export default function App() {
           <div className="flex-1 overflow-y-auto custom-scrollbar">
             <div className="grid grid-cols-2 gap-1.5 md:gap-2">
               {modelDemos.map((demo, index) => {
-                const batColor = demo.battery >= 95 ? 'bg-green-500' : demo.battery >= 85 ? 'bg-green-400' : 'bg-red-500';
+                const batColor = demo.battery >= 95 ? (isDarkTheme ? 'bg-green-400 shadow-[0_0_8px_rgba(34,197,94,0.5)]' : 'bg-green-500') : demo.battery >= 85 ? (isDarkTheme ? 'bg-green-300 shadow-[0_0_8px_rgba(34,197,94,0.3)]' : 'bg-green-400') : (isDarkTheme ? 'bg-red-400 shadow-[0_0_8px_rgba(239,68,68,0.5)]' : 'bg-red-500');
                 
                 return (
                   <div 
                     key={demo.id} 
                     onClick={() => setSelectedDemoDetail(demo)}
-                    className="bg-white rounded-lg p-2 md:p-2.5 shadow-sm hover:shadow-md hover:scale-[1.02] transition-all border border-gray-100 cursor-pointer"
+                    className={`rounded-lg p-2 md:p-2.5 shadow-sm hover:shadow-xl hover:scale-[1.02] transition-all cursor-pointer group ${isDarkTheme ? 'bg-white/5 backdrop-blur-sm border border-white/10 hover:bg-white/10 hover:border-green-500/30 hover:shadow-[0_0_20px_rgba(34,197,94,0.2)]' : 'bg-white border border-gray-100 hover:shadow-md'}`}
                   >
                     {/* 头部：序号 */}
                     <div className="flex justify-between items-center mb-1.5">
-                      <span className="text-[9px] text-green-600 font-medium bg-green-50 px-1.5 py-0.5 rounded">#{index + 1}</span>
+                      <span className={`text-[9px] font-medium px-1.5 py-0.5 rounded ${isDarkTheme ? 'bg-green-500/20 text-green-400' : 'bg-green-50 text-green-600'}`}>#{index + 1}</span>
                     </div>
                     
                     {/* 主体信息 - 更紧凑布局 */}
                     <div className="space-y-1">
                       {/* 配置 */}
                       <div className="flex items-center justify-between">
-                        <span className="text-[9px] text-gray-400">配置</span>
+                        <span className={`text-[9px] ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>配置</span>
                         <div className="flex items-center gap-0.5">
-                          <span className="font-semibold text-gray-700 text-[10px]">{demo.color}</span>
-                          <span className="bg-gray-100 text-gray-500 px-1 py-0 rounded text-[8px]">{demo.capacity}</span>
+                          <span className={`font-semibold text-[10px] ${isDarkTheme ? 'text-white/90' : 'text-gray-700'}`}>{demo.color}</span>
+                          <span className={`px-1 py-0 rounded text-[8px] ${isDarkTheme ? 'bg-white/10 text-white/60' : 'bg-gray-100 text-gray-500'}`}>{demo.capacity}</span>
                         </div>
                       </div>
                       
                       {/* 电池 */}
                       <div className="flex items-center justify-between">
-                        <span className="text-[9px] text-gray-400">电池</span>
+                        <span className={`text-[9px] ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>电池</span>
                         <div className="flex items-center gap-1">
-                          <span className="font-bold text-gray-700 text-[10px]">{demo.battery}%</span>
-                          <div className="w-6 h-0.5 bg-gray-200 rounded-full overflow-hidden">
+                          <span className={`font-bold text-[10px] ${isDarkTheme ? 'text-white/80' : 'text-gray-700'}`}>{demo.battery}%</span>
+                          <div className={`w-6 h-0.5 rounded-full overflow-hidden ${isDarkTheme ? 'bg-white/10' : 'bg-gray-200'}`}>
                             <div className={`h-full rounded-full ${batColor}`} style={{ width: `${demo.battery}%` }}></div>
                           </div>
                         </div>
@@ -1965,24 +2533,24 @@ export default function App() {
                       
                       {/* SN */}
                       <div className="flex items-center justify-between">
-                        <span className="text-[9px] text-gray-400">SN</span>
-                        <span className="font-mono text-[9px] font-bold text-gray-600 bg-gray-50 px-1 py-0 rounded">
+                        <span className={`text-[9px] ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>SN</span>
+                        <span className={`font-mono text-[9px] font-bold px-1 py-0 rounded ${isDarkTheme ? 'text-white/70 bg-white/10' : 'text-gray-600 bg-gray-50'}`}>
                           {demo.sn}
                         </span>
                       </div>
                       
                       {/* 保修 */}
                       <div className="flex items-center justify-between">
-                        <span className="text-[9px] text-gray-400">保修</span>
-                        <span className={`text-[9px] ${demo.warranty.includes('过保') ? 'text-red-500' : 'text-green-600'}`}>
+                        <span className={`text-[9px] ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>保修</span>
+                        <span className={`text-[9px] ${demo.warranty.includes('过保') ? (isDarkTheme ? 'text-red-400' : 'text-red-500') : (isDarkTheme ? 'text-green-400' : 'text-green-600')}`}>
                           {demo.warranty.includes('过保') ? '已过保' : demo.warranty}
                         </span>
                       </div>
                       
                       {/* 售价 - 高亮 */}
-                      <div className="flex items-center justify-between pt-0.5 border-t border-gray-100">
-                        <span className="text-[9px] text-gray-400">售价</span>
-                        <span className="text-xs font-black text-[#1A1A1A]">¥{demo.price.toLocaleString()}</span>
+                      <div className={`flex items-center justify-between pt-0.5 border-t ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
+                        <span className={`text-[9px] ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>售价</span>
+                        <span className={`text-xs font-black ${isDarkTheme ? 'text-green-400' : 'text-[#1A1A1A]'}`}>¥{demo.price.toLocaleString()}</span>
                       </div>
                     </div>
                   </div>
@@ -1997,24 +2565,24 @@ export default function App() {
 
     // 第一级：按型号分类的卡片视图
     return (
-      <div className="bg-[#EBE9E0] flex-1 flex flex-col gap-3 md:gap-4 animate-in fade-in duration-500">
+      <div className={`flex-1 flex flex-col gap-3 md:gap-4 animate-in fade-in duration-500 ${isDarkTheme ? 'bg-[#121921]' : 'bg-[#EBE9E0]'}`}>
         {/* 标题栏 */}
         <div className="flex justify-between items-center">
-          <h2 className="text-lg md:text-xl font-bold text-[#1A1A1A] flex items-center gap-2">
-            <MonitorSmartphone className="text-green-500" size={24} />
+          <h2 className={`text-lg md:text-xl font-bold flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
+            <MonitorSmartphone className={`${isDarkTheme ? 'text-green-400 drop-shadow-[0_0_8px_rgba(34,197,94,0.5)]' : 'text-green-500'}`} size={24} />
             体验机库存
           </h2>
           <div className="flex items-center gap-2">
             <button 
               onClick={() => setShowDemoInputModal(true)}
-              className="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full text-sm font-medium bg-green-500 text-white hover:bg-green-600 transition-all mobile-btn shadow-lg shadow-green-500/30"
+              className={`w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full text-sm font-medium transition-all mobile-btn shadow-lg hover:shadow-xl hover:scale-105 ${isDarkTheme ? 'bg-green-500 text-black shadow-green-500/40 hover:shadow-[0_0_30px_rgba(34,197,94,0.5)]' : 'bg-green-500 text-white hover:bg-green-600 shadow-green-500/30'}`}
               title="录入体验机"
             >
               <Plus size={20} className="flex-shrink-0" />
             </button>
             <button 
               onClick={() => setShowDemoConfigPanel(true)}
-              className="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full text-sm font-medium bg-green-500 text-white hover:bg-green-600 transition-all mobile-btn shadow-lg shadow-green-500/30"
+              className={`w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full text-sm font-medium transition-all mobile-btn shadow-lg hover:shadow-xl hover:scale-105 ${isDarkTheme ? 'bg-green-500/20 text-green-400 border border-green-500/30 hover:bg-green-500/30 hover:shadow-[0_0_20px_rgba(34,197,94,0.3)]' : 'bg-green-500 text-white hover:bg-green-600 shadow-green-500/30'}`}
               title="管理配置"
             >
               <Settings size={18} className="flex-shrink-0" />
@@ -2030,30 +2598,30 @@ export default function App() {
                 <div 
                   key={model}
                   onClick={() => setSelectedDemoModelView(model)}
-                  className="bg-white rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-md hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer group min-h-[160px] md:min-h-[180px] border border-gray-100"
+                  className={`rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-md hover:shadow-2xl hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer group min-h-[160px] md:min-h-[180px] border ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border-white/10 hover:bg-white/10 hover:border-green-500/30 hover:shadow-[0_0_30px_rgba(34,197,94,0.2)]' : 'bg-white border-gray-100 hover:shadow-xl'}`}
                 >
                   {/* 内容 */}
                   <div className="flex flex-col items-center justify-center h-full">
                     {/* 手机图标 + 型号 */}
                     <div className="flex flex-col items-center mb-3 md:mb-4">
-                      <MonitorSmartphone size={32} className="mb-2 md:w-9 md:h-9 text-green-500" />
-                      <span className="text-base md:text-lg font-bold text-center leading-tight text-[#1A1A1A]">
+                      <MonitorSmartphone size={32} className={`mb-2 md:w-9 md:h-9 ${isDarkTheme ? 'text-green-400 drop-shadow-[0_0_12px_rgba(34,197,94,0.6)]' : 'text-green-500'}`} />
+                      <span className={`text-base md:text-lg font-bold text-center leading-tight transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
                         {model.replace('iPhone ', '')}
                       </span>
                     </div>
                     
                     {/* 库存数量 */}
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-4xl md:text-5xl font-black text-green-600">
+                      <span className={`text-4xl md:text-5xl font-black transition-colors ${isDarkTheme ? 'text-green-400 drop-shadow-[0_0_15px_rgba(34,197,94,0.5)]' : 'text-green-600'}`}>
                         {demos.length}
                       </span>
-                      <span className="text-sm md:text-base font-medium text-gray-400">台</span>
+                      <span className={`text-sm md:text-base font-medium ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>台</span>
                     </div>
                   </div>
                   
                   {/* 悬停指示器 */}
                   <div className="absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <div className="w-8 h-1 bg-green-200 rounded-full"></div>
+                    <div className={`w-8 h-1 rounded-full transition-all group-hover:w-12 ${isDarkTheme ? 'bg-green-400/50 shadow-[0_0_10px_rgba(34,197,94,0.5)]' : 'bg-green-200'}`}></div>
                   </div>
                 </div>
               );
@@ -2061,8 +2629,8 @@ export default function App() {
           </div>
           
           {Object.keys(demosByModel).length === 0 && (
-            <div className="py-12 md:py-16 text-center text-gray-400 bg-gray-50 rounded-2xl">
-              <MonitorSmartphone size={48} className="mx-auto mb-3 opacity-30 text-green-500" />
+            <div className={`py-12 md:py-16 text-center rounded-2xl ${isDarkTheme ? 'text-white/40 bg-white/5 border border-white/10' : 'text-gray-400 bg-gray-50'}`}>
+              <MonitorSmartphone size={48} className={`mx-auto mb-3 opacity-30 ${isDarkTheme ? 'text-green-400' : 'text-green-500'}`} />
               <p>还没有录入任何体验机哦</p>
             </div>
           )}
@@ -2131,26 +2699,26 @@ export default function App() {
     
     return (
       <div 
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200"
+        className={`fixed inset-0 z-50 flex items-center justify-center p-4 animate-in fade-in duration-200 ${isDarkTheme ? 'bg-black/80 backdrop-blur-sm' : 'bg-black/70 backdrop-blur-md'}`}
         onClick={onClose}
       >
         <div 
-          className="bg-white rounded-[1.5rem] p-6 md:p-8 w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto"
+          className={`rounded-[1.5rem] p-6 md:p-8 w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto transition-all ${isDarkTheme ? 'bg-[#1e293b] border border-white/10' : 'bg-white'}`}
           onClick={(e) => e.stopPropagation()}
         >
           {/* 弹窗头部 */}
           <div className="flex justify-between items-start mb-6">
             <div>
-              <h3 className="text-xl md:text-2xl font-bold text-[#1A1A1A] flex items-center gap-2">
+              <h3 className={`text-xl md:text-2xl font-bold flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
                 {isEditing ? '编辑购买记录' : '购买详情'}
               </h3>
-              <p className="text-sm text-blue-600 font-medium mt-1">{sale.model}</p>
+              <p className={`text-sm font-medium mt-1 ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`}>{sale.model}</p>
             </div>
             <div className="flex items-center gap-2">
               {!isEditing && (
                 <button 
                   onClick={() => setIsEditing(true)}
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-blue-100 text-blue-600 hover:bg-blue-500 hover:text-white transition-colors"
+                  className={`w-10 h-10 flex items-center justify-center rounded-full transition-colors ${isDarkTheme ? 'bg-blue-500/20 text-blue-400 hover:bg-blue-500 hover:text-black' : 'bg-blue-100 text-blue-600 hover:bg-blue-500 hover:text-white'}`}
                   title="编辑"
                 >
                   <Edit size={18} />
@@ -2159,7 +2727,7 @@ export default function App() {
               {!isEditing && (
                 <button 
                   onClick={handleDelete}
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-red-100 text-red-500 hover:bg-red-500 hover:text-white transition-colors"
+                  className={`w-10 h-10 flex items-center justify-center rounded-full transition-colors ${isDarkTheme ? 'bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white' : 'bg-red-100 text-red-500 hover:bg-red-500 hover:text-white'}`}
                   title="删除"
                 >
                   <Trash2 size={18} />
@@ -2167,7 +2735,7 @@ export default function App() {
               )}
               <button 
                 onClick={isEditing ? handleCancel : onClose}
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
+                className={`w-10 h-10 flex items-center justify-center rounded-full transition-colors ${isDarkTheme ? 'bg-white/10 text-white/70 hover:bg-white/20' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
                 title={isEditing ? '取消' : '关闭'}
               >
                 <X size={18} />
@@ -2178,74 +2746,74 @@ export default function App() {
           {/* 弹窗内容 */}
           <div className="space-y-4">
             {/* 客户信息 */}
-            <div className="bg-gray-50 rounded-xl p-4">
+            <div className={`rounded-xl p-4 ${isDarkTheme ? 'bg-white/5' : 'bg-gray-50'}`}>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm text-gray-400">客户姓名</span>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>客户姓名</span>
                 {isEditing ? (
                   <input
                     type="text"
                     value={editCustomerName}
                     onChange={(e) => setEditCustomerName(e.target.value)}
-                    className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 w-40 text-right"
+                    className={`px-3 py-1.5 border rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 w-40 text-right ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:ring-blue-400' : 'border-gray-200 text-gray-800 focus:ring-blue-500'}`}
                   />
                 ) : (
-                  <span className="font-semibold text-gray-800">{sale.customer_name}</span>
+                  <span className={`font-semibold ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>{sale.customer_name}</span>
                 )}
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-400">手机号码</span>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>手机号码</span>
                 {isEditing ? (
                   <input
                     type="tel"
                     value={editPhone}
                     onChange={(e) => setEditPhone(e.target.value)}
-                    className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 w-40 text-right"
+                    className={`px-3 py-1.5 border rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 w-40 text-right ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:ring-blue-400' : 'border-gray-200 text-gray-800 focus:ring-blue-500'}`}
                   />
                 ) : (
-                  <span className="font-mono text-sm font-bold text-blue-600">{sale.phone}</span>
+                  <span className={`font-mono text-sm font-bold ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`}>{sale.phone}</span>
                 )}
               </div>
             </div>
             
             {/* 机型配置 */}
-            <div className="bg-gray-50 rounded-xl p-4">
+            <div className={`rounded-xl p-4 ${isDarkTheme ? 'bg-white/5' : 'bg-gray-50'}`}>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm text-gray-400">机型</span>
-                <span className="font-semibold text-gray-800">{sale.model}</span>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>机型</span>
+                <span className={`font-semibold ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>{sale.model}</span>
               </div>
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm text-gray-400">颜色</span>
-                <span className="font-semibold text-gray-800">{sale.color || '-'}</span>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>颜色</span>
+                <span className={`font-semibold ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>{sale.color || '-'}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-400">容量</span>
-                <span className="font-semibold text-gray-800">{sale.capacity || '-'}</span>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>容量</span>
+                <span className={`font-semibold ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>{sale.capacity || '-'}</span>
               </div>
             </div>
             
             {/* 类型标签 */}
-            <div className="bg-gray-50 rounded-xl p-4">
+            <div className={`rounded-xl p-4 ${isDarkTheme ? 'bg-white/5' : 'bg-gray-50'}`}>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-400">购买类型</span>
-                <span className={`px-3 py-1 rounded-full text-xs font-medium ${sale.type === '全新机' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>购买类型</span>
+                <span className={`px-3 py-1 rounded-full text-xs font-medium ${sale.type === '全新机' ? (isDarkTheme ? 'bg-green-500/20 text-green-400' : 'bg-green-100 text-green-700') : (isDarkTheme ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-700')}`}>
                   {sale.type}
                 </span>
               </div>
             </div>
             
             {/* 购买时间 */}
-            <div className="bg-gray-50 rounded-xl p-4">
+            <div className={`rounded-xl p-4 ${isDarkTheme ? 'bg-white/5' : 'bg-gray-50'}`}>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-400">购买时间</span>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>购买时间</span>
                 {isEditing ? (
                   <input
                     type="datetime-local"
                     value={editDate}
                     onChange={(e) => setEditDate(e.target.value)}
-                    className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`px-3 py-1.5 border rounded-lg text-sm font-medium focus:outline-none focus:ring-2 ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:ring-blue-400' : 'border-gray-200 text-gray-800 focus:ring-blue-500'}`}
                   />
                 ) : (
-                  <span className="font-medium text-blue-600">
+                  <span className={`font-medium ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`}>
                     {new Date(sale.created_at || sale.timestamp).toLocaleString('zh-CN')}
                   </span>
                 )}
@@ -2253,39 +2821,39 @@ export default function App() {
             </div>
             
             {/* 备注 */}
-            <div className="bg-gray-50 rounded-xl p-4">
+            <div className={`rounded-xl p-4 ${isDarkTheme ? 'bg-white/5' : 'bg-gray-50'}`}>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-400">备注</span>
+                <span className={`text-sm ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>备注</span>
               </div>
               {isEditing ? (
                 <textarea
                   value={editNote}
                   onChange={(e) => setEditNote(e.target.value)}
                   rows={2}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                  className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 resize-none ${isDarkTheme ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:ring-blue-400' : 'border-gray-200 text-gray-800 focus:ring-blue-500'}`}
                   placeholder="添加备注..."
                 />
               ) : (
-                <p className="text-sm text-gray-700">{sale.note || '无备注'}</p>
+                <p className={`text-sm ${isDarkTheme ? 'text-white/70' : 'text-gray-700'}`}>{sale.note || '无备注'}</p>
               )}
             </div>
             
             {/* 售价 */}
-            <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
+            <div className={`rounded-xl p-4 border ${isDarkTheme ? 'bg-blue-500/10 border-blue-500/30' : 'bg-blue-50 border-blue-200'}`}>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-blue-700 font-medium">成交价格</span>
+                <span className={`text-sm font-medium ${isDarkTheme ? 'text-blue-400' : 'text-blue-700'}`}>成交价格</span>
                 {isEditing ? (
                   <div className="flex items-center gap-1">
-                    <span className="text-sm font-bold text-blue-600">¥</span>
+                    <span className={`text-sm font-bold ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`}>¥</span>
                     <input
                       type="number"
                       value={editPrice}
                       onChange={(e) => setEditPrice(e.target.value)}
-                      className="px-3 py-1.5 border border-gray-200 rounded-lg text-sm font-black text-[#1A1A1A] focus:outline-none focus:ring-2 focus:ring-blue-500 w-28 text-right"
+                      className={`px-3 py-1.5 border rounded-lg text-sm font-black focus:outline-none focus:ring-2 w-28 text-right ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:ring-blue-400' : 'border-gray-200 text-[#1A1A1A] focus:ring-blue-500'}`}
                     />
                   </div>
                 ) : (
-                  <span className="text-2xl font-black text-blue-600">
+                  <span className={`text-2xl font-black ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`}>
                     {sale.price ? `¥${sale.price.toLocaleString()}` : '未填写'}
                   </span>
                 )}
@@ -2296,7 +2864,7 @@ export default function App() {
             {isEditing && (
               <button
                 onClick={handleSave}
-                className="w-full py-3 bg-blue-500 text-white font-bold rounded-xl hover:bg-blue-600 transition-colors flex items-center justify-center gap-2 shadow-lg shadow-blue-500/30"
+                className={`w-full py-3 font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg ${isDarkTheme ? 'bg-blue-500 text-black hover:bg-blue-400 shadow-blue-500/30' : 'bg-blue-500 text-white hover:bg-blue-600 shadow-blue-500/30'}`}
               >
                 <CheckCircle2 size={20} />
                 保存修改
@@ -2432,7 +3000,7 @@ export default function App() {
       // 统一使用蓝色主题（客户页面主题色）
       
       return (
-        <div className="bg-[#EBE9E0] flex-1 flex flex-col gap-3 md:gap-4 animate-in fade-in duration-500">
+        <div className={`flex-1 flex flex-col gap-3 md:gap-4 animate-in fade-in duration-500 ${isDarkTheme ? 'bg-[#121921]' : 'bg-[#EBE9E0]'}`}>
           {/* 标题栏 */}
           <div className="flex items-center gap-3">
             <button 
@@ -2440,19 +3008,19 @@ export default function App() {
                 setSelectedSaleModelView('');
                 // 保留 selectedSaleTypeView，返回到第二级
               }}
-              className="p-2 bg-white rounded-full shadow-sm hover:bg-gray-50 transition-colors touch-target"
+              className={`p-2 rounded-full shadow-sm transition-all touch-target hover:scale-105 ${isDarkTheme ? 'bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 hover:shadow-[0_0_20px_rgba(59,130,246,0.3)]' : 'bg-white hover:bg-gray-50 text-gray-600'}`}
             >
-              <ArrowLeft size={20} className="md:w-6 md:h-6 text-gray-600" />
+              <ArrowLeft size={20} className={`md:w-6 md:h-6 ${isDarkTheme ? 'text-blue-400' : 'text-gray-600'}`} />
             </button>
             <div className="flex-1">
-              <h2 className="text-xl md:text-2xl font-bold text-[#1A1A1A] flex items-center gap-2">
-                <Users className="text-blue-500" size={24} />
-                <span className="text-blue-500">
+              <h2 className={`text-xl md:text-2xl font-bold flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
+                <Users className={`${isDarkTheme ? 'text-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]' : 'text-blue-500'}`} size={24} />
+                <span className={`${isDarkTheme ? 'text-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]' : 'text-blue-500'}`}>
                   {selectedSaleModelView}
                 </span>
               </h2>
-              <p className="text-xs text-gray-500 mt-1">
-                共 <span className="text-blue-600 font-semibold">{totalSales}</span> 笔购买 · 总成交额 <span className="text-blue-600 font-semibold">¥{totalValue.toLocaleString()}</span>
+              <p className={`text-xs mt-1 ${isDarkTheme ? 'text-white/50' : 'text-gray-500'}`}>
+                共 <span className={`font-semibold ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`}>{totalSales}</span> 笔购买 · 总成交额 <span className={`font-semibold ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`}>¥{totalValue.toLocaleString()}</span>
               </p>
             </div>
           </div>
@@ -2464,12 +3032,12 @@ export default function App() {
                 <div 
                   key={sale.id} 
                   onClick={() => setSelectedSaleDetail(sale)}
-                  className="bg-white rounded-xl p-3 shadow-sm hover:shadow-md hover:scale-[1.02] transition-all border border-gray-100 cursor-pointer"
+                  className={`rounded-xl p-3 shadow-sm hover:shadow-xl hover:scale-[1.02] transition-all cursor-pointer group ${isDarkTheme ? 'bg-white/5 backdrop-blur-sm border border-white/10 hover:bg-white/10 hover:border-blue-500/30 hover:shadow-[0_0_20px_rgba(59,130,246,0.2)]' : 'bg-white border border-gray-100 hover:shadow-md'}`}
                 >
                   {/* 头部：序号和时间 */}
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-[10px] text-blue-600 font-medium bg-blue-50 px-1.5 py-0.5 rounded">#{index + 1}</span>
-                    <span className="text-[10px] text-gray-400">
+                    <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${isDarkTheme ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>#{index + 1}</span>
+                    <span className={`text-[10px] ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>
                       {new Date(sale.created_at || sale.timestamp).toLocaleString('zh-CN', {month:'numeric', day:'numeric', hour:'2-digit', minute:'2-digit'})}
                     </span>
                   </div>
@@ -2478,36 +3046,36 @@ export default function App() {
                   <div className="space-y-1.5">
                     {/* 客户信息 */}
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-gray-400">客户</span>
+                      <span className={`text-[10px] ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>客户</span>
                       <div className="text-right">
-                        <span className="font-semibold text-gray-800 text-xs block truncate max-w-[80px]">{sale.customer_name}</span>
-                        <span className="text-[10px] text-gray-500 font-mono">{sale.phone}</span>
+                        <span className={`font-semibold text-xs block truncate max-w-[80px] ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>{sale.customer_name}</span>
+                        <span className={`text-[10px] font-mono ${isDarkTheme ? 'text-white/50' : 'text-gray-500'}`}>{sale.phone}</span>
                       </div>
                     </div>
                     
                     {/* 配置 */}
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-gray-400">配置</span>
+                      <span className={`text-[10px] ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>配置</span>
                       <div className="flex items-center gap-1">
-                        <span className="text-xs text-gray-700">{sale.color || '-'}</span>
+                        <span className={`text-xs ${isDarkTheme ? 'text-white/80' : 'text-gray-700'}`}>{sale.color || '-'}</span>
                         {sale.capacity && (
-                          <span className="bg-blue-50 text-blue-600 px-1 py-0.5 rounded text-[10px]">{sale.capacity}</span>
+                          <span className={`px-1 py-0.5 rounded text-[10px] ${isDarkTheme ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>{sale.capacity}</span>
                         )}
                       </div>
                     </div>
                     
                     {/* 类型 */}
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-gray-400">类型</span>
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded ${sale.type === '全新机' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
+                      <span className={`text-[10px] ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>类型</span>
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded ${sale.type === '全新机' ? (isDarkTheme ? 'bg-green-500/20 text-green-400' : 'bg-green-100 text-green-700') : (isDarkTheme ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-700')}`}>
                         {sale.type === '全新机' ? '全新' : '体验'}
                       </span>
                     </div>
                     
                     {/* 售价 */}
-                    <div className="flex items-center justify-between pt-1.5 border-t border-gray-100">
-                      <span className="text-[10px] text-gray-400">成交价格</span>
-                      <span className="text-sm font-bold text-blue-600">
+                    <div className={`flex items-center justify-between pt-1.5 border-t ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
+                      <span className={`text-[10px] ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>成交价格</span>
+                      <span className={`text-sm font-bold ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`}>
                         {sale.price ? `¥${sale.price.toLocaleString()}` : '-'}
                       </span>
                     </div>
@@ -2517,8 +3085,8 @@ export default function App() {
             </div>
             
             {modelSales.length === 0 && (
-              <div className="py-12 text-center text-gray-400 bg-gray-50 rounded-2xl">
-                <Users size={48} className="mx-auto mb-3 opacity-30 text-blue-500" />
+              <div className={`py-12 text-center rounded-2xl ${isDarkTheme ? 'text-white/40 bg-white/5 border border-white/10' : 'text-gray-400 bg-gray-50'}`}>
+                <Users size={48} className={`mx-auto mb-3 opacity-30 ${isDarkTheme ? 'text-blue-400' : 'text-blue-500'}`} />
                 <p>该机型暂无购买记录</p>
               </div>
             )}
@@ -2535,18 +3103,18 @@ export default function App() {
       const Icon = isNewType ? Users : MonitorSmartphone;
       
       return (
-        <div className="bg-[#EBE9E0] flex-1 flex flex-col gap-3 md:gap-4 animate-in fade-in duration-500">
+        <div className={`flex-1 flex flex-col gap-3 md:gap-4 animate-in fade-in duration-500 ${isDarkTheme ? 'bg-[#121921]' : 'bg-[#EBE9E0]'}`}>
           {/* 标题栏 */}
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-3">
               <button 
                 onClick={() => setSelectedSaleTypeView('')}
-                className="p-2 bg-white rounded-full shadow-sm hover:bg-gray-50 transition-colors touch-target"
+                className={`p-2 rounded-full shadow-sm transition-all touch-target hover:scale-105 ${isDarkTheme ? 'bg-white/10 backdrop-blur-md border border-white/20 text-white hover:bg-white/20 hover:shadow-[0_0_20px_rgba(59,130,246,0.3)]' : 'bg-white hover:bg-gray-50 text-gray-600'}`}
               >
-                <ArrowLeft size={20} className="md:w-6 md:h-6 text-gray-600" />
+                <ArrowLeft size={20} className={`md:w-6 md:h-6 ${isDarkTheme ? 'text-blue-400' : 'text-gray-600'}`} />
               </button>
-              <h2 className="text-lg md:text-xl font-bold text-[#1A1A1A] flex items-center gap-2">
-                <Icon className="text-blue-500" size={24} />
+              <h2 className={`text-lg md:text-xl font-bold flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
+                <Icon className={`${isDarkTheme ? 'text-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]' : 'text-blue-500'}`} size={24} />
                 {selectedSaleTypeView}
               </h2>
             </div>
@@ -2562,35 +3130,35 @@ export default function App() {
                   <div 
                     key={model}
                     onClick={() => setSelectedSaleModelView(model)}
-                    className="bg-white rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-md hover:shadow-xl hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer group min-h-[160px] md:min-h-[180px] border border-gray-100"
+                    className={`rounded-2xl md:rounded-3xl p-5 md:p-6 shadow-md hover:shadow-2xl hover:scale-[1.03] active:scale-[0.98] transition-all cursor-pointer group min-h-[160px] md:min-h-[180px] border ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border-white/10 hover:bg-white/10 hover:border-blue-500/30 hover:shadow-[0_0_30px_rgba(59,130,246,0.2)]' : 'bg-white border-gray-100 hover:shadow-xl'}`}
                   >
                     {/* 内容 */}
                     <div className="flex flex-col items-center justify-center h-full">
                       {/* 手机图标 + 型号 */}
                       <div className="flex flex-col items-center mb-3 md:mb-4">
-                        <Icon size={32} className="mb-2 md:w-9 md:h-9 text-blue-500" />
-                        <span className="text-base md:text-lg font-bold text-center leading-tight text-[#1A1A1A]">
+                        <Icon size={32} className={`mb-2 md:w-9 md:h-9 ${isDarkTheme ? 'text-blue-400 drop-shadow-[0_0_12px_rgba(59,130,246,0.6)]' : 'text-blue-500'}`} />
+                        <span className={`text-base md:text-lg font-bold text-center leading-tight transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
                           {model.replace('iPhone ', '')}
                         </span>
                       </div>
                       
                       {/* 购买数量 */}
                       <div className="flex items-baseline gap-1.5">
-                        <span className="text-4xl md:text-5xl font-black text-blue-600">
+                        <span className={`text-4xl md:text-5xl font-black transition-colors ${isDarkTheme ? 'text-blue-400 drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]' : 'text-blue-600'}`}>
                           {sales.length}
                         </span>
-                        <span className="text-sm md:text-base font-medium text-gray-400">笔</span>
+                        <span className={`text-sm md:text-base font-medium ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>笔</span>
                       </div>
                       
                       {/* 总成交额 */}
-                      <div className="mt-2 text-xs font-medium text-blue-500">
+                      <div className={`mt-2 text-xs font-medium ${isDarkTheme ? 'text-blue-400' : 'text-blue-500'}`}>
                         成交额 ¥{totalValue.toLocaleString()}
                       </div>
                     </div>
                     
                     {/* 悬停指示器 */}
                     <div className="absolute bottom-3 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <div className="w-8 h-1 rounded-full bg-blue-200"></div>
+                      <div className={`w-8 h-1 rounded-full transition-all group-hover:w-12 ${isDarkTheme ? 'bg-blue-400/50 shadow-[0_0_10px_rgba(59,130,246,0.5)]' : 'bg-blue-200'}`}></div>
                     </div>
                   </div>
                 );
@@ -2608,16 +3176,16 @@ export default function App() {
     const demoTotalValue = demoSales.reduce((sum, s) => sum + (s.price || 0), 0);
     
     return (
-      <div className="bg-[#EBE9E0] flex-1 flex flex-col gap-3 md:gap-4 animate-in fade-in duration-500">
+      <div className={`flex-1 flex flex-col gap-3 md:gap-4 animate-in fade-in duration-500 ${isDarkTheme ? 'bg-[#121921]' : 'bg-[#EBE9E0]'}`}>
         {/* 标题栏 - 录入按钮在右上角 */}
         <div className="flex justify-between items-center">
-          <h2 className="text-lg md:text-xl font-bold text-[#1A1A1A] flex items-center gap-2">
-            <Users className="text-blue-500" size={24} />
+          <h2 className={`text-lg md:text-xl font-bold flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
+            <Users className={`${isDarkTheme ? 'text-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]' : 'text-blue-500'}`} size={24} />
             客户购买记录
           </h2>
           <button 
             onClick={() => setShowSaleModal(true)}
-            className="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full text-sm font-medium bg-blue-500 text-white hover:bg-blue-600 transition-all mobile-btn shadow-lg shadow-blue-500/30"
+            className={`w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full text-sm font-medium transition-all mobile-btn shadow-lg hover:shadow-xl hover:scale-105 ${isDarkTheme ? 'bg-blue-500 text-black shadow-blue-500/40 hover:shadow-[0_0_30px_rgba(59,130,246,0.5)]' : 'bg-blue-500 text-white hover:bg-blue-600 shadow-blue-500/30'}`}
             title="登记购买"
           >
             <Plus size={20} className="flex-shrink-0" />
@@ -2631,74 +3199,74 @@ export default function App() {
             {/* 全新机销售卡片 */}
             <div 
               onClick={() => setSelectedSaleTypeView('全新机')}
-              className="bg-white rounded-3xl p-6 md:p-8 shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer group border border-gray-100 min-h-[200px] md:min-h-[260px] flex flex-col justify-between"
+              className={`rounded-3xl p-6 md:p-8 shadow-md hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer group min-h-[200px] md:min-h-[260px] flex flex-col justify-between border ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border-white/10 hover:bg-white/10 hover:border-blue-500/30 hover:shadow-[0_0_30px_rgba(59,130,246,0.2)]' : 'bg-white border-gray-100 hover:shadow-xl'}`}
             >
               <div>
                 {/* 图标和标签 */}
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-12 md:w-14 md:h-14 bg-blue-50 rounded-2xl flex items-center justify-center">
-                    <Users size={28} className="md:w-8 md:h-8 text-blue-500" />
+                  <div className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center ${isDarkTheme ? 'bg-blue-500/20' : 'bg-blue-50'}`}>
+                    <Users size={28} className={`md:w-8 md:h-8 ${isDarkTheme ? 'text-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]' : 'text-blue-500'}`} />
                   </div>
-                  <span className="text-lg md:text-xl font-bold text-gray-800">全新机销售</span>
+                  <span className={`text-lg md:text-xl font-bold transition-colors ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>全新机销售</span>
                 </div>
                 
                 {/* 总数量 */}
                 <div className="flex items-baseline gap-2 mb-2">
-                  <span className="text-5xl md:text-6xl font-black text-blue-600">
+                  <span className={`text-5xl md:text-6xl font-black transition-colors ${isDarkTheme ? 'text-blue-400 drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]' : 'text-blue-600'}`}>
                     {newTotalCount}
                   </span>
-                  <span className="text-base md:text-lg font-medium text-gray-400">台</span>
+                  <span className={`text-base md:text-lg font-medium ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>台</span>
                 </div>
               </div>
               
               {/* 成交额 */}
-              <div className="pt-4 border-t border-gray-100">
-                <p className="text-sm text-gray-500 mb-1">总成交额</p>
-                <p className="text-xl md:text-2xl font-bold text-blue-500">
+              <div className={`pt-4 border-t ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
+                <p className={`text-sm mb-1 ${isDarkTheme ? 'text-white/50' : 'text-gray-500'}`}>总成交额</p>
+                <p className={`text-xl md:text-2xl font-bold ${isDarkTheme ? 'text-blue-400' : 'text-blue-500'}`}>
                   ¥{newTotalValue.toLocaleString()}
                 </p>
               </div>
               
               {/* 悬停指示器 */}
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <div className="w-10 h-1 bg-blue-200 rounded-full"></div>
+                <div className={`w-10 h-1 rounded-full transition-all group-hover:w-14 ${isDarkTheme ? 'bg-blue-400/50 shadow-[0_0_10px_rgba(59,130,246,0.5)]' : 'bg-blue-200'}`}></div>
               </div>
             </div>
 
             {/* 体验机销售卡片 */}
             <div 
               onClick={() => setSelectedSaleTypeView('体验机')}
-              className="bg-white rounded-3xl p-6 md:p-8 shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer group border border-gray-100 min-h-[200px] md:min-h-[260px] flex flex-col justify-between"
+              className={`rounded-3xl p-6 md:p-8 shadow-md hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer group min-h-[200px] md:min-h-[260px] flex flex-col justify-between border ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border-white/10 hover:bg-white/10 hover:border-blue-500/30 hover:shadow-[0_0_30px_rgba(59,130,246,0.2)]' : 'bg-white border-gray-100 hover:shadow-xl'}`}
             >
               <div>
                 {/* 图标和标签 */}
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-12 md:w-14 md:h-14 bg-blue-50 rounded-2xl flex items-center justify-center">
-                    <MonitorSmartphone size={28} className="md:w-8 md:h-8 text-blue-500" />
+                  <div className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center ${isDarkTheme ? 'bg-blue-500/20' : 'bg-blue-50'}`}>
+                    <MonitorSmartphone size={28} className={`md:w-8 md:h-8 ${isDarkTheme ? 'text-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]' : 'text-blue-500'}`} />
                   </div>
-                  <span className="text-lg md:text-xl font-bold text-gray-800">体验机销售</span>
+                  <span className={`text-lg md:text-xl font-bold transition-colors ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>体验机销售</span>
                 </div>
                 
                 {/* 总数量 */}
                 <div className="flex items-baseline gap-2 mb-2">
-                  <span className="text-5xl md:text-6xl font-black text-blue-600">
+                  <span className={`text-5xl md:text-6xl font-black transition-colors ${isDarkTheme ? 'text-blue-400 drop-shadow-[0_0_15px_rgba(59,130,246,0.5)]' : 'text-blue-600'}`}>
                     {demoTotalCount}
                   </span>
-                  <span className="text-base md:text-lg font-medium text-gray-400">台</span>
+                  <span className={`text-base md:text-lg font-medium ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>台</span>
                 </div>
               </div>
               
               {/* 成交额 */}
-              <div className="pt-4 border-t border-gray-100">
-                <p className="text-sm text-gray-500 mb-1">总成交额</p>
-                <p className="text-xl md:text-2xl font-bold text-blue-500">
+              <div className={`pt-4 border-t ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
+                <p className={`text-sm mb-1 ${isDarkTheme ? 'text-white/50' : 'text-gray-500'}`}>总成交额</p>
+                <p className={`text-xl md:text-2xl font-bold ${isDarkTheme ? 'text-blue-400' : 'text-blue-500'}`}>
                   ¥{demoTotalValue.toLocaleString()}
                 </p>
               </div>
               
               {/* 悬停指示器 */}
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <div className="w-10 h-1 bg-blue-200 rounded-full"></div>
+                <div className={`w-10 h-1 rounded-full transition-all group-hover:w-14 ${isDarkTheme ? 'bg-blue-400/50 shadow-[0_0_10px_rgba(59,130,246,0.5)]' : 'bg-blue-200'}`}></div>
               </div>
             </div>
           </div>
@@ -2715,12 +3283,12 @@ export default function App() {
         
         {/* 销售登记弹窗 */}
         {showSaleModal && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-end md:items-center justify-center p-0 md:p-4">
-            <div className="bg-white rounded-t-[2rem] md:rounded-[2rem] p-6 md:p-8 max-w-lg w-full max-h-[90vh] md:max-h-[85vh] overflow-y-auto shadow-2xl">
-              <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
-                <h3 className="text-xl font-bold text-[#1A1A1A]">{editingSaleId ? '编辑客户购买' : '登记客户购买'}</h3>
-                <button onClick={closeSaleModal} className="p-2 hover:bg-gray-100 rounded-full">
-                  <X size={24} className="text-gray-500" />
+          <div className={`fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 ${isDarkTheme ? 'bg-black/80 backdrop-blur-sm' : 'bg-black/50'}`}>
+            <div className={`rounded-t-[2rem] md:rounded-[2rem] p-6 md:p-8 max-w-lg w-full max-h-[90vh] md:max-h-[85vh] overflow-y-auto shadow-2xl transition-all ${isDarkTheme ? 'bg-[#1e293b] border border-white/10' : 'bg-white'}`}>
+              <div className={`flex justify-between items-center mb-6 border-b pb-4 ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
+                <h3 className={`text-xl font-bold transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>{editingSaleId ? '编辑客户购买' : '登记客户购买'}</h3>
+                <button onClick={closeSaleModal} className={`p-2 rounded-full transition-colors ${isDarkTheme ? 'hover:bg-white/10' : 'hover:bg-gray-100'}`}>
+                  <X size={24} className={isDarkTheme ? 'text-white/70' : 'text-gray-500'} />
                 </button>
               </div>
               
@@ -2728,65 +3296,65 @@ export default function App() {
               <div className={`flex gap-2 mb-6 ${editingSaleId ? 'opacity-50 pointer-events-none' : ''}`}>
                 <button 
                   onClick={() => setSaleType('new')} 
-                  className={`flex-1 py-3 rounded-xl font-bold text-sm transition-all ${saleType === 'new' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600'}`}
+                  className={`flex-1 py-3 rounded-xl font-bold text-sm transition-all ${saleType === 'new' ? (isDarkTheme ? 'bg-blue-500 text-black shadow-lg shadow-blue-500/30' : 'bg-blue-500 text-white') : (isDarkTheme ? 'bg-white/10 text-white/70 border border-white/20 hover:bg-white/20' : 'bg-gray-100 text-gray-600')}`}
                 >
                   全新机销售
                 </button>
                 <button 
                   onClick={() => setSaleType('demo')} 
-                  className={`flex-1 py-3 rounded-xl font-bold text-sm transition-all ${saleType === 'demo' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600'}`}
+                  className={`flex-1 py-3 rounded-xl font-bold text-sm transition-all ${saleType === 'demo' ? (isDarkTheme ? 'bg-blue-500 text-black shadow-lg shadow-blue-500/30' : 'bg-blue-500 text-white') : (isDarkTheme ? 'bg-white/10 text-white/70 border border-white/20 hover:bg-white/20' : 'bg-gray-100 text-gray-600')}`}
                 >
                   体验机销售
                 </button>
               </div>
               {editingSaleId && (
-                <p className="text-xs text-gray-400 mb-4 -mt-2">⚠️ 编辑模式下不能修改销售类型</p>
+                <p className={`text-xs mb-4 -mt-2 ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>⚠️ 编辑模式下不能修改销售类型</p>
               )}
               
               {/* 客户信息 */}
               <div className="space-y-4 mb-6">
                 <div>
-                  <label className="text-xs text-gray-500 mb-1 block">客户姓名</label>
+                  <label className={`text-xs mb-1 block ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>客户姓名</label>
                   <input 
                     type="text" 
                     value={saleCustomerName}
                     onChange={e => setSaleCustomerName(e.target.value)}
-                    className="w-full bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-blue-500"
+                    className={`w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:border-blue-400' : 'bg-[#F8F7F4] border-gray-200 focus:border-blue-500'}`}
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-500 mb-1 block">手机号码</label>
+                  <label className={`text-xs mb-1 block ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>手机号码</label>
                   <input 
                     type="tel" 
                     value={salePhone}
                     onChange={e => setSalePhone(e.target.value)}
-                    className="w-full bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-blue-500"
+                    className={`w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:border-blue-400' : 'bg-[#F8F7F4] border-gray-200 focus:border-blue-500'}`}
                   />
                 </div>
                 {/* 销售价格 */}
                 <div>
-                  <label className="text-xs text-gray-500 mb-1 block">
+                  <label className={`text-xs mb-1 block ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>
                     销售价格 {saleType === 'demo' && '(可修改优惠价)'}
                   </label>
-                  <div className="flex items-center bg-[#F8F7F4] rounded-xl px-4 border border-gray-200 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500">
-                    <span className="text-blue-500 font-bold mr-2">¥</span>
+                  <div className={`flex items-center rounded-xl px-4 border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 focus-within:border-blue-400 focus-within:ring-1 focus-within:ring-blue-400/50' : 'bg-[#F8F7F4] border-gray-200 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500'}`}>
+                    <span className={`font-bold mr-2 ${isDarkTheme ? 'text-blue-400' : 'text-blue-500'}`}>¥</span>
                     <input 
                       type="number" 
                       value={salePrice}
                       onChange={e => setSalePrice(e.target.value)}
-                      className="flex-1 bg-transparent py-3 text-sm outline-none font-medium"
+                      className={`flex-1 bg-transparent py-3 text-sm outline-none font-medium ${isDarkTheme ? 'text-white placeholder-white/40' : 'text-gray-800 placeholder-gray-400'}`}
                     />
                   </div>
                 </div>
                 {/* 购买时间 - 仅编辑模式显示 */}
                 {editingSaleId && (
                   <div>
-                    <label className="text-xs text-gray-500 mb-1 block">购买时间</label>
+                    <label className={`text-xs mb-1 block ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>购买时间</label>
                     <input 
                       type="datetime-local" 
                       value={saleDate}
                       onChange={e => setSaleDate(e.target.value)}
-                      className="w-full bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-blue-500"
+                      className={`w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:border-blue-400' : 'bg-[#F8F7F4] border-gray-200 focus:border-blue-500'}`}
                     />
                   </div>
                 )}
@@ -2795,13 +3363,13 @@ export default function App() {
               {/* 新机销售 - 选择库存 */}
               {saleType === 'new' && (
                 <div className="space-y-4 mb-6">
-                  <label className="text-xs text-gray-500 block">选择机型</label>
+                  <label className={`text-xs block ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>选择机型</label>
                   <select 
                     value={saleModel} 
                     onChange={e => {setSaleModel(e.target.value); setSaleColor(''); setSaleCapacity('');}}
-                    className="w-full bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200"
+                    className={`w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:border-blue-400' : 'bg-[#F8F7F4] border-gray-200'}`}
                   >
-                    {iphoneModels.map(m => <option key={m}>{m}</option>)}
+                    {iphoneModels.map(m => <option key={m} className={isDarkTheme ? 'bg-[#1e293b] text-white' : ''}>{m}</option>)}
                   </select>
                   
                   {saleModel && (
@@ -2810,28 +3378,28 @@ export default function App() {
                         <select 
                           value={saleColor} 
                           onChange={e => setSaleColor(e.target.value)}
-                          className="w-full bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200"
+                          className={`w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:border-blue-400' : 'bg-[#F8F7F4] border-gray-200'}`}
                         >
-                          <option value="">选择颜色</option>
+                          <option value="" className={isDarkTheme ? 'bg-[#1e293b]' : ''}>选择颜色</option>
                           {getModelConfig(saleModel).colors.map(c => (
-                            <option key={c} value={c}>{c}</option>
+                            <option key={c} value={c} className={isDarkTheme ? 'bg-[#1e293b]' : ''}>{c}</option>
                           ))}
                         </select>
                         <select 
                           value={saleCapacity} 
                           onChange={e => setSaleCapacity(e.target.value)}
-                          className="w-full bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200"
+                          className={`w-full rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white focus:border-blue-400' : 'bg-[#F8F7F4] border-gray-200'}`}
                         >
-                          <option value="">选择容量</option>
+                          <option value="" className={isDarkTheme ? 'bg-[#1e293b]' : ''}>选择容量</option>
                           {getModelConfig(saleModel).capacities.map(c => (
-                            <option key={c} value={c}>{c}</option>
+                            <option key={c} value={c} className={isDarkTheme ? 'bg-[#1e293b]' : ''}>{c}</option>
                           ))}
                         </select>
                       </div>
                       
                       {saleColor && saleCapacity && (
-                        <div className="text-sm text-gray-500">
-                          当前库存: <span className={`font-bold ${getStockQty(saleModel, saleColor, saleCapacity) > 0 ? 'text-green-600' : 'text-red-500'}`}>
+                        <div className={`text-sm ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>
+                          当前库存: <span className={`font-bold ${getStockQty(saleModel, saleColor, saleCapacity) > 0 ? (isDarkTheme ? 'text-green-400' : 'text-green-600') : (isDarkTheme ? 'text-red-400' : 'text-red-500')}`}>
                             {getStockQty(saleModel, saleColor, saleCapacity)}
                           </span> 台
                         </div>
@@ -2844,30 +3412,30 @@ export default function App() {
               {/* 体验机销售 - 简化选择按钮 */}
               {saleType === 'demo' && !editingSaleId && (
                 <div className="space-y-4 mb-6">
-                  <label className="text-xs text-gray-500 block">选择体验机</label>
+                  <label className={`text-xs block ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>选择体验机</label>
                   
                   {selectedDemo ? (
                     <div 
                       onClick={() => setShowDemoSelector(true)}
-                      className="bg-blue-50 rounded-xl p-4 text-sm border border-blue-200 cursor-pointer hover:bg-blue-100 transition-colors"
+                      className={`rounded-xl p-4 text-sm border cursor-pointer transition-all ${isDarkTheme ? 'bg-blue-500/10 border-blue-500/30 hover:bg-blue-500/20' : 'bg-blue-50 border-blue-200 hover:bg-blue-100'}`}
                     >
                       <div className="flex justify-between items-center mb-2">
-                        <span className="text-gray-500">已选体验机</span>
-                        <span className="text-xs text-blue-500">点击更换</span>
+                        <span className={isDarkTheme ? 'text-white/60' : 'text-gray-500'}>已选体验机</span>
+                        <span className={`text-xs ${isDarkTheme ? 'text-blue-400' : 'text-blue-500'}`}>点击更换</span>
                       </div>
                       <div className="flex justify-between mb-1">
-                        <span className="font-semibold text-blue-700">{selectedDemo.model}</span>
+                        <span className={`font-semibold ${isDarkTheme ? 'text-blue-400' : 'text-blue-700'}`}>{selectedDemo.model}</span>
                       </div>
                       <div className="flex justify-between mb-1">
-                        <span className="text-gray-600">{selectedDemo.color} {selectedDemo.capacity}</span>
-                        <span className="font-bold text-blue-600">¥{selectedDemo.price.toLocaleString()}</span>
+                        <span className={isDarkTheme ? 'text-white/70' : 'text-gray-600'}>{selectedDemo.color} {selectedDemo.capacity}</span>
+                        <span className={`font-bold ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`}>¥{selectedDemo.price.toLocaleString()}</span>
                       </div>
-                      <div className="text-xs text-gray-500 font-mono">序列号: {selectedDemo.sn}</div>
+                      <div className={`text-xs font-mono ${isDarkTheme ? 'text-white/50' : 'text-gray-500'}`}>序列号: {selectedDemo.sn}</div>
                     </div>
                   ) : (
                     <button 
                       onClick={() => setShowDemoSelector(true)}
-                      className="w-full py-4 bg-gray-50 border-2 border-dashed border-blue-300 rounded-xl text-blue-500 font-medium hover:bg-blue-50 hover:border-blue-400 transition-all flex items-center justify-center gap-2"
+                      className={`w-full py-4 border-2 border-dashed rounded-xl font-medium transition-all flex items-center justify-center gap-2 ${isDarkTheme ? 'bg-white/5 border-blue-400/50 text-blue-400 hover:bg-blue-500/10 hover:border-blue-400' : 'bg-gray-50 border-blue-300 text-blue-500 hover:bg-blue-50 hover:border-blue-400'}`}
                     >
                       <MonitorSmartphone size={20} />
                       点击选择体验机
@@ -2879,34 +3447,34 @@ export default function App() {
               {/* 编辑模式下显示体验机信息（只读） */}
               {saleType === 'demo' && editingSaleId && (
                 <div className="space-y-4 mb-6">
-                  <label className="text-xs text-gray-500 block">体验机信息</label>
-                  <div className="bg-gray-50 rounded-xl p-4 text-sm border border-gray-200">
+                  <label className={`text-xs block ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>体验机信息</label>
+                  <div className={`rounded-xl p-4 text-sm border ${isDarkTheme ? 'bg-white/5 border-white/10' : 'bg-gray-50 border-gray-200'}`}>
                     <div className="flex justify-between mb-2">
-                      <span className="text-gray-500">型号</span>
-                      <span className="font-medium">{saleModel}</span>
+                      <span className={isDarkTheme ? 'text-white/50' : 'text-gray-500'}>型号</span>
+                      <span className={`font-medium ${isDarkTheme ? 'text-white' : ''}`}>{saleModel}</span>
                     </div>
                     <div className="flex justify-between mb-2">
-                      <span className="text-gray-500">颜色</span>
-                      <span className="font-medium">{saleColor}</span>
+                      <span className={isDarkTheme ? 'text-white/50' : 'text-gray-500'}>颜色</span>
+                      <span className={`font-medium ${isDarkTheme ? 'text-white' : ''}`}>{saleColor}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-500">容量</span>
-                      <span className="font-medium">{saleCapacity}</span>
+                      <span className={isDarkTheme ? 'text-white/50' : 'text-gray-500'}>容量</span>
+                      <span className={`font-medium ${isDarkTheme ? 'text-white' : ''}`}>{saleCapacity}</span>
                     </div>
                   </div>
-                  <p className="text-xs text-gray-400">⚠️ 编辑模式下不能修改体验机信息</p>
+                  <p className={`text-xs ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>⚠️ 编辑模式下不能修改体验机信息</p>
                 </div>
               )}
               
               {/* 备注 - 移到最后 */}
               <div className="space-y-4 mb-6">
                 <div>
-                  <label className="text-xs text-gray-500 mb-1 block">备注</label>
+                  <label className={`text-xs mb-1 block ${isDarkTheme ? 'text-white/60' : 'text-gray-500'}`}>备注</label>
                   <textarea 
                     value={saleNote}
                     onChange={e => setSaleNote(e.target.value)}
                     rows={2}
-                    className="w-full bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-blue-500 resize-none"
+                    className={`w-full rounded-xl px-4 py-3 text-sm outline-none border resize-none transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:border-blue-400' : 'bg-[#F8F7F4] border-gray-200 focus:border-blue-500'}`}
                   />
                 </div>
               </div>
@@ -2914,14 +3482,14 @@ export default function App() {
               <div className="flex gap-3">
                 <button 
                   onClick={closeSaleModal}
-                  className="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors"
+                  className={`flex-1 py-3 font-bold rounded-xl transition-colors ${isDarkTheme ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
                 >
                   取消
                 </button>
                 <button 
                   onClick={submitSale}
                   disabled={!saleCustomerName || !salePhone || (saleType === 'new' ? (!saleColor || !saleCapacity) : (!editingSaleId && !selectedDemoId))}
-                  className="flex-1 py-3 bg-blue-500 text-white font-bold rounded-xl hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className={`flex-1 py-3 font-bold rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed ${isDarkTheme ? 'bg-blue-500 text-black hover:bg-blue-400 shadow-lg shadow-blue-500/30' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
                 >
                   {editingSaleId ? '保存修改' : '确认登记'}
                 </button>
@@ -2933,25 +3501,25 @@ export default function App() {
         {/* 体验机选择弹窗 */}
         {showDemoSelector && (
           <div 
-            className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md"
+            className={`fixed inset-0 z-[60] flex items-center justify-center p-4 ${isDarkTheme ? 'bg-black/80 backdrop-blur-sm' : 'bg-black/70 backdrop-blur-md'}`}
             onClick={() => setShowDemoSelector(false)}
           >
             <div 
-              className="bg-white rounded-[1.5rem] p-6 md:p-8 w-full max-w-2xl max-h-[85vh] overflow-y-auto shadow-2xl"
+              className={`rounded-[1.5rem] p-6 md:p-8 w-full max-w-2xl max-h-[85vh] overflow-y-auto shadow-2xl transition-all ${isDarkTheme ? 'bg-[#1e293b] border border-white/10' : 'bg-white'}`}
               onClick={(e) => e.stopPropagation()}
             >
               {/* 弹窗头部 */}
-              <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
+              <div className={`flex justify-between items-center mb-6 border-b pb-4 ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
                 <div>
-                  <h3 className="text-xl md:text-2xl font-bold text-[#1A1A1A] flex items-center gap-2">
-                    <MonitorSmartphone className="text-blue-500" size={24} />
+                  <h3 className={`text-xl md:text-2xl font-bold flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
+                    <MonitorSmartphone className={`${isDarkTheme ? 'text-blue-400 drop-shadow-[0_0_8px_rgba(59,130,246,0.5)]' : 'text-blue-500'}`} size={24} />
                     选择体验机
                   </h3>
-                  <p className="text-sm text-gray-400 mt-1">点击选择要销售的体验机</p>
+                  <p className={`text-sm mt-1 ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`}>点击选择要销售的体验机</p>
                 </div>
                 <button 
                   onClick={() => setShowDemoSelector(false)}
-                  className="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
+                  className={`w-10 h-10 flex items-center justify-center rounded-full transition-colors ${isDarkTheme ? 'bg-white/10 text-white/70 hover:bg-white/20' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
                 >
                   <X size={18} />
                 </button>
@@ -2977,12 +3545,12 @@ export default function App() {
                   });
                   
                   return sortedModels.map(model => (
-                    <div key={model} className="bg-gray-50 rounded-xl overflow-hidden">
+                    <div key={model} className={`rounded-xl overflow-hidden ${isDarkTheme ? 'bg-white/5' : 'bg-gray-50'}`}>
                       {/* 型号标题 */}
-                      <div className="bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700 flex items-center gap-2">
+                      <div className={`px-4 py-2 text-sm font-semibold flex items-center gap-2 ${isDarkTheme ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-700'}`}>
                         <MonitorSmartphone size={16} />
                         {model}
-                        <span className="text-xs font-normal text-blue-500 ml-1">({groupedDemos[model].length}台)</span>
+                        <span className={`text-xs font-normal ml-1 ${isDarkTheme ? 'text-blue-300' : 'text-blue-500'}`}>({groupedDemos[model].length}台)</span>
                       </div>
                       {/* 该型号下的体验机列表 */}
                       <div className="p-2 space-y-1">
@@ -2995,21 +3563,21 @@ export default function App() {
                             }}
                             className={`p-3 rounded-lg cursor-pointer transition-all border ${
                               selectedDemoId === demo.id 
-                                ? 'bg-blue-50 border-blue-300 shadow-sm' 
-                                : 'bg-white border-gray-100 hover:bg-gray-50'
+                                ? (isDarkTheme ? 'bg-blue-500/20 border-blue-400/50 shadow-[0_0_15px_rgba(59,130,246,0.2)]' : 'bg-blue-50 border-blue-300 shadow-sm')
+                                : (isDarkTheme ? 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-blue-500/30' : 'bg-white border-gray-100 hover:bg-gray-50')
                             }`}
                           >
                             <div className="flex justify-between items-start">
                               <div className="flex-1">
                                 <div className="flex items-center gap-2 mb-1">
-                                  <span className="text-sm font-medium text-gray-800">{demo.color} {demo.capacity}</span>
-                                  <span className="text-xs px-1.5 py-0.5 bg-gray-100 rounded text-gray-600">电池{demo.battery}%</span>
+                                  <span className={`text-sm font-medium ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>{demo.color} {demo.capacity}</span>
+                                  <span className={`text-xs px-1.5 py-0.5 rounded ${isDarkTheme ? 'bg-white/10 text-white/60' : 'bg-gray-100 text-gray-600'}`}>电池{demo.battery}%</span>
                                 </div>
-                                <div className="text-xs text-gray-500 font-mono">序列号: {demo.sn}</div>
+                                <div className={`text-xs font-mono ${isDarkTheme ? 'text-white/50' : 'text-gray-500'}`}>序列号: {demo.sn}</div>
                               </div>
                               <div className="text-right">
-                                <div className="text-sm font-bold text-blue-600">¥{demo.price.toLocaleString()}</div>
-                                <div className="text-[10px] text-gray-400">{demo.warranty}</div>
+                                <div className={`text-sm font-bold ${isDarkTheme ? 'text-blue-400' : 'text-blue-600'}`}>¥{demo.price.toLocaleString()}</div>
+                                <div className={`text-[10px] ${isDarkTheme ? 'text-white/40' : 'text-gray-400'}`}>{demo.warranty}</div>
                               </div>
                             </div>
                           </div>
@@ -3021,10 +3589,10 @@ export default function App() {
               </div>
               
               {/* 底部操作 */}
-              <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
+              <div className={`flex justify-end gap-3 mt-6 pt-4 border-t ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
                 <button 
                   onClick={() => setShowDemoSelector(false)}
-                  className="px-6 py-2 text-sm font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-xl transition-colors"
+                  className={`px-6 py-2 text-sm font-medium rounded-xl transition-colors ${isDarkTheme ? 'text-white/70 hover:text-white hover:bg-white/10' : 'text-gray-600 hover:text-gray-800 hover:bg-gray-100'}`}
                 >
                   取消
                 </button>
@@ -3036,14 +3604,28 @@ export default function App() {
     );
   };
 
+  // 动态添加/移除深色主题类 - 必须在所有early returns之前
+  useEffect(() => {
+    if (isDarkTheme) {
+      document.body.classList.add('dark-theme');
+    } else {
+      document.body.classList.remove('dark-theme');
+    }
+  }, [isDarkTheme]);
+
   if (loading) return <div className="min-h-screen bg-[#F5F4F0] flex items-center justify-center text-gray-500">加载本地数据中...</div>;
 
+  // 未登录时显示登录页面
+  if (!isLoggedIn) {
+    return <LoginPage onLogin={() => setIsLoggedIn(true)} />;
+  }
+
   return (
-    <div className="min-h-screen bg-[#EBE9E0] text-[#2D2D2D] font-sans flex flex-col md:flex-row p-2 md:p-4 lg:p-6 gap-6 pb-20 md:pb-2">
-      {toast && <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-[#2D2D2D] text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-2 animate-bounce">{toast}</div>}
+    <div className={`min-h-screen font-sans flex flex-col md:flex-row p-2 md:p-4 lg:p-6 gap-6 pb-20 md:pb-2 transition-all duration-500 ${isDarkTheme ? 'bg-[#121921] text-white' : 'bg-[#EBE9E0] text-[#2D2D2D]'}`}>
+      {toast && <div className={`fixed top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-full shadow-xl flex items-center gap-2 animate-bounce transition-all ${isDarkTheme ? 'bg-white/10 backdrop-blur-md text-white border border-white/20' : 'bg-[#2D2D2D] text-white'}`}>{toast}</div>}
 
       {/* 侧边导航 - 移动端固定在底部 */}
-      <nav className="w-full md:w-20 bg-white rounded-t-2xl md:rounded-[2rem] shadow-[0_-4px_20px_rgba(0,0,0,0.1)] md:shadow-sm flex flex-row md:flex-col items-center justify-around md:justify-start py-2 md:py-8 px-2 md:px-0 md:gap-6 z-50 shrink-0 fixed bottom-0 left-0 right-0 md:relative md:bottom-auto md:left-auto md:right-auto md:order-none order-last">
+      <nav className={`w-full md:w-20 rounded-t-2xl md:rounded-[2rem] flex flex-row md:flex-col items-center justify-around md:justify-start py-2 md:py-8 px-2 md:px-0 md:gap-6 z-50 shrink-0 fixed bottom-0 left-0 right-0 md:relative md:bottom-auto md:left-auto md:right-auto md:order-none order-last transition-all ${isDarkTheme ? 'bg-white/5 backdrop-blur-md border border-white/10 shadow-[0_-4px_20px_rgba(0,0,0,0.3)]' : 'bg-white shadow-[0_-4px_20px_rgba(0,0,0,0.1)] md:shadow-sm'}`}>
         <NavItem id="dashboard" icon={Home} label="首页" />
         <NavItem id="inventory" icon={Package} label="库存" />
         <NavItem id="demophones" icon={MonitorSmartphone} label="体验机" />
@@ -3055,14 +3637,22 @@ export default function App() {
         <main className="flex-1 flex flex-col gap-6 min-w-0">
           <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shrink-0">
             <div>
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#1A1A1A]">
+              <h1 className={`text-2xl md:text-3xl font-bold tracking-tight transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
                 {currentTab === 'dashboard' ? '库存销售管理（金汇路店）' : currentTab === 'inventory' ? '新机库存' : currentTab === 'demophones' ? '体验机库存' : '客户购买记录'}
               </h1>
-              <p className="text-gray-500 mt-1 text-sm">{new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}</p>
+              <p className={`mt-1 text-sm transition-colors ${isDarkTheme ? 'text-white/50' : 'text-gray-500'}`}>{new Date().toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}</p>
             </div>
             <div className="flex items-center gap-2">
-              <div className="w-full sm:w-[280px] bg-white rounded-full px-4 py-2 flex items-center shadow-sm border border-white/40 focus-within:ring-2 focus-within:ring-[#F6D048] transition-all">
-                <Search size={18} className="text-gray-400 shrink-0 mr-2" />
+              {/* 主题切换按钮 */}
+              <button
+                onClick={() => setIsDarkTheme(!isDarkTheme)}
+                className={`w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full shadow-sm transition-all flex-shrink-0 touch-target ${isDarkTheme ? 'bg-gradient-to-r from-cyan-500 to-purple-600 text-white shadow-cyan-500/50 shadow-lg' : 'bg-white hover:bg-gray-50 text-gray-600'}`}
+                title={isDarkTheme ? '切换到浅色主题' : '切换到深色霓虹主题'}
+              >
+                {isDarkTheme ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+              <div className={`w-full sm:w-[280px] rounded-full px-4 py-2 flex items-center shadow-sm transition-all ${isDarkTheme ? 'bg-white/10 backdrop-blur-md border border-white/20 focus-within:ring-2 focus-within:ring-cyan-400' : 'bg-white focus-within:ring-2 focus-within:ring-[#F6D048]'}`}>
+                <Search size={18} className={`shrink-0 mr-2 transition-colors ${isDarkTheme ? 'text-white/50' : 'text-gray-400'}`} />
                 <input 
                   type="text" 
                   placeholder={
@@ -3071,7 +3661,7 @@ export default function App() {
                     currentTab === 'demophones' ? '搜索型号、SN码...' :
                     '搜索客户、手机号...'
                   } 
-                  className="flex-1 bg-transparent border-none outline-none text-xs md:text-sm placeholder-gray-400 w-full" 
+                  className={`flex-1 bg-transparent border-none outline-none text-xs md:text-sm w-full transition-colors ${isDarkTheme ? 'placeholder-white/40 text-white' : 'placeholder-gray-400 text-[#2D2D2D]'}`}
                   value={globalSearch} 
                   onChange={(e) => setGlobalSearch(e.target.value)} 
                 />
@@ -3079,18 +3669,37 @@ export default function App() {
               {/* 数据备份按钮 */}
               <button 
                 onClick={exportData} 
-                className="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center bg-white rounded-full shadow-sm hover:bg-gray-50 transition-colors flex-shrink-0 touch-target" 
+                className={`w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full shadow-sm transition-colors flex-shrink-0 touch-target ${isDarkTheme ? 'bg-white/10 backdrop-blur-md hover:bg-white/20 border border-white/20 text-white/70' : 'bg-white hover:bg-gray-50 text-gray-600'}`}
                 title="导出数据备份"
               >
-                <Download size={18} className="text-gray-600 md:w-5 md:h-5" />
+                <Download size={18} className="md:w-5 md:h-5" />
               </button>
               <label 
-                className="w-10 h-10 md:w-11 md:h-11 flex items-center justify-center bg-white rounded-full shadow-sm hover:bg-gray-50 transition-colors cursor-pointer flex-shrink-0 touch-target" 
+                className={`w-10 h-10 md:w-11 md:h-11 flex items-center justify-center rounded-full shadow-sm transition-colors cursor-pointer flex-shrink-0 touch-target ${isDarkTheme ? 'bg-white/10 backdrop-blur-md hover:bg-white/20 border border-white/20 text-white/70' : 'bg-white hover:bg-gray-50 text-gray-600'}`}
                 title="导入数据备份"
               >
-                <Upload size={18} className="text-gray-600 md:w-5 md:h-5" />
+                <Upload size={18} className="md:w-5 md:h-5" />
                 <input type="file" accept=".json" onChange={importData} className="hidden" />
               </label>
+              
+              {/* 数据库连接状态指示器 */}
+              <div 
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${isOfflineMode 
+                  ? (isDarkTheme 
+                    ? 'bg-red-500/20 text-red-400 border border-red-500/30 shadow-[0_0_10px_rgba(239,68,68,0.3)]' 
+                    : 'bg-red-50 text-red-600 border border-red-200') 
+                  : (isDarkTheme 
+                    ? 'bg-green-500/20 text-green-400 border border-green-500/30 shadow-[0_0_10px_rgba(34,197,94,0.3)]' 
+                    : 'bg-green-50 text-green-600 border border-green-200')
+                }`}
+                title={isOfflineMode ? '离线模式 - 数据仅保存在本地' : '已连接到云端数据库'}
+              >
+                <span className={`relative flex h-2 w-2 ${isOfflineMode ? 'animate-pulse' : ''}`}>
+                  <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isOfflineMode ? 'bg-red-400' : 'bg-green-400'}`}></span>
+                  <span className={`relative inline-flex rounded-full h-2 w-2 ${isOfflineMode ? 'bg-red-500' : 'bg-green-500'} ${!isOfflineMode && isDarkTheme ? 'shadow-[0_0_6px_rgba(34,197,94,0.8)]' : ''}`}></span>
+                </span>
+                <span className="hidden sm:inline">{isOfflineMode ? '离线' : '在线'}</span>
+              </div>
             </div>
           </header>
 
@@ -3106,19 +3715,19 @@ export default function App() {
       
       {/* 配置面板弹窗 */}
       {showConfigPanel && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-end md:items-center justify-center p-0 md:p-4">
-          <div className="bg-white rounded-t-[2rem] md:rounded-[2rem] p-6 md:p-8 max-w-2xl w-full max-h-[90vh] md:max-h-[85vh] overflow-y-auto shadow-2xl">
-            <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
-              <h2 className="text-2xl font-bold text-[#1A1A1A]">管理全新机配置</h2>
-              <button onClick={() => setShowConfigPanel(false)} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-                <X size={24} className="text-gray-500" />
+        <div className={`fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 ${isDarkTheme ? 'bg-black/80 backdrop-blur-sm' : 'bg-black/50'}`}>
+          <div className={`rounded-t-[2rem] md:rounded-[2rem] p-6 md:p-8 max-w-2xl w-full max-h-[90vh] md:max-h-[85vh] overflow-y-auto shadow-2xl transition-all ${isDarkTheme ? 'bg-[#1e293b] border border-white/10' : 'bg-white'}`}>
+            <div className={`flex justify-between items-center mb-6 border-b pb-4 ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
+              <h2 className={`text-2xl font-bold transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>管理全新机配置</h2>
+              <button onClick={() => setShowConfigPanel(false)} className={`p-2 rounded-full transition-colors ${isDarkTheme ? 'hover:bg-white/10' : 'hover:bg-gray-100'}`}>
+                <X size={24} className={isDarkTheme ? 'text-white/70' : 'text-gray-500'} />
               </button>
             </div>
             
             {/* 型号管理 */}
             <div className="mb-8">
-              <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <Smartphone size={20} className="text-[#F6D048]" /> 型号管理
+              <h3 className={`text-lg font-bold mb-4 flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>
+                <Smartphone size={20} className={isDarkTheme ? 'text-cyan-400' : 'text-[#F6D048]'} /> 型号管理
               </h3>
               <div className="flex gap-2 mb-4">
                 <input
@@ -3126,17 +3735,17 @@ export default function App() {
                   placeholder="输入新型号，如：iPhone 17 Air"
                   value={newModelName}
                   onChange={(e) => setNewModelName(e.target.value)}
-                  className="flex-1 bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-[#F6D048]"
+                  className={`flex-1 rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:border-cyan-400' : 'bg-[#F8F7F4] border-gray-200 focus:border-[#F6D048]'}`}
                   onKeyDown={(e) => e.key === 'Enter' && addModel()}
                 />
-                <button onClick={addModel} className="px-6 py-3 bg-[#F6D048] text-black font-bold rounded-xl hover:bg-[#e0bb37] transition-colors">
+                <button onClick={addModel} className={`px-6 py-3 font-bold rounded-xl transition-all ${isDarkTheme ? 'bg-cyan-500 text-black hover:bg-cyan-400 shadow-lg shadow-cyan-500/30' : 'bg-[#F6D048] text-black hover:bg-[#e0bb37]'}`}>
                   添加
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {iphoneModels.map(model => (
-                  <div key={model} className="flex items-center gap-1 bg-gray-100 rounded-full px-4 py-2">
-                    <span className="text-sm font-medium">{model}</span>
+                  <div key={model} className={`flex items-center gap-1 rounded-full px-4 py-2 transition-all ${isDarkTheme ? 'bg-white/10 border border-white/20' : 'bg-gray-100'}`}>
+                    <span className={`text-sm font-medium transition-colors ${isDarkTheme ? 'text-white' : ''}`}>{model}</span>
                     <button onClick={() => deleteModel(model)} className="text-red-400 hover:text-red-500 p-1">
                       <X size={14} />
                     </button>
@@ -3147,7 +3756,7 @@ export default function App() {
             
             {/* 颜色管理 */}
             <div className="mb-8">
-              <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <h3 className={`text-lg font-bold mb-4 flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>
                 <div className="w-5 h-5 rounded-full bg-gradient-to-r from-gray-300 to-gray-500" /> 颜色管理
               </h3>
               <div className="flex gap-2 mb-4">
@@ -3156,18 +3765,18 @@ export default function App() {
                   placeholder="输入新颜色，如：玫瑰金"
                   value={newColorName}
                   onChange={(e) => setNewColorName(e.target.value)}
-                  className="flex-1 bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-[#F6D048]"
+                  className={`flex-1 rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:border-cyan-400' : 'bg-[#F8F7F4] border-gray-200 focus:border-[#F6D048]'}`}
                   onKeyDown={(e) => e.key === 'Enter' && addColor()}
                 />
-                <button onClick={addColor} className="px-6 py-3 bg-[#F6D048] text-black font-bold rounded-xl hover:bg-[#e0bb37] transition-colors">
+                <button onClick={addColor} className={`px-6 py-3 font-bold rounded-xl transition-all ${isDarkTheme ? 'bg-cyan-500 text-black hover:bg-cyan-400 shadow-lg shadow-cyan-500/30' : 'bg-[#F6D048] text-black hover:bg-[#e0bb37]'}`}>
                   添加
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {iphoneColors.map(color => (
-                  <div key={color} className="flex items-center gap-1 bg-gray-100 rounded-full px-4 py-2">
-                    <div className={`w-3 h-3 rounded-full border border-gray-200 ${color.includes('黑色') ? 'bg-[#3b3b3b]' : color.includes('白色') ? 'bg-[#f4f4f4]' : color.includes('原色') ? 'bg-[#b6b3ab]' : color.includes('沙漠') ? 'bg-[#e5d0ba]' : color.includes('蓝') ? 'bg-blue-400' : color.includes('金') ? 'bg-yellow-400' : color.includes('银') ? 'bg-gray-300' : 'bg-gray-400'}`}></div>
-                    <span className="text-sm font-medium ml-1">{color}</span>
+                  <div key={color} className={`flex items-center gap-1 rounded-full px-4 py-2 transition-all ${isDarkTheme ? 'bg-white/10 border border-white/20' : 'bg-gray-100'}`}>
+                    <div className={`w-3 h-3 rounded-full border ${isDarkTheme ? 'border-white/30' : 'border-gray-200'} ${color.includes('黑色') ? 'bg-[#3b3b3b]' : color.includes('白色') ? 'bg-[#f4f4f4]' : color.includes('原色') ? 'bg-[#b6b3ab]' : color.includes('沙漠') ? 'bg-[#e5d0ba]' : color.includes('蓝') ? 'bg-blue-400' : color.includes('金') ? 'bg-yellow-400' : color.includes('银') ? 'bg-gray-300' : 'bg-gray-400'}`}></div>
+                    <span className={`text-sm font-medium ml-1 transition-colors ${isDarkTheme ? 'text-white' : ''}`}>{color}</span>
                     <button onClick={() => deleteColor(color)} className="text-red-400 hover:text-red-500 p-1">
                       <X size={14} />
                     </button>
@@ -3178,8 +3787,8 @@ export default function App() {
             
             {/* 容量管理 */}
             <div className="mb-8">
-              <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <Battery size={20} className="text-green-500" /> 容量管理
+              <h3 className={`text-lg font-bold mb-4 flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>
+                <Battery size={20} className={isDarkTheme ? 'text-green-400' : 'text-green-500'} /> 容量管理
               </h3>
               <div className="flex gap-2 mb-4">
                 <input
@@ -3187,17 +3796,17 @@ export default function App() {
                   placeholder="输入新容量，如：2TB"
                   value={newCapacityName}
                   onChange={(e) => setNewCapacityName(e.target.value)}
-                  className="flex-1 bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-[#F6D048]"
+                  className={`flex-1 rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:border-cyan-400' : 'bg-[#F8F7F4] border-gray-200 focus:border-[#F6D048]'}`}
                   onKeyDown={(e) => e.key === 'Enter' && addCapacity()}
                 />
-                <button onClick={addCapacity} className="px-6 py-3 bg-[#F6D048] text-black font-bold rounded-xl hover:bg-[#e0bb37] transition-colors">
+                <button onClick={addCapacity} className={`px-6 py-3 font-bold rounded-xl transition-all ${isDarkTheme ? 'bg-cyan-500 text-black hover:bg-cyan-400 shadow-lg shadow-cyan-500/30' : 'bg-[#F6D048] text-black hover:bg-[#e0bb37]'}`}>
                   添加
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {iphoneCapacities.map(capacity => (
-                  <div key={capacity} className="flex items-center gap-1 bg-gray-100 rounded-full px-4 py-2">
-                    <span className="text-sm font-medium">{capacity}</span>
+                  <div key={capacity} className={`flex items-center gap-1 rounded-full px-4 py-2 transition-all ${isDarkTheme ? 'bg-white/10 border border-white/20' : 'bg-gray-100'}`}>
+                    <span className={`text-sm font-medium transition-colors ${isDarkTheme ? 'text-white' : ''}`}>{capacity}</span>
                     <button onClick={() => deleteCapacity(capacity)} className="text-red-400 hover:text-red-500 p-1">
                       <X size={14} />
                     </button>
@@ -3206,8 +3815,8 @@ export default function App() {
               </div>
             </div>
             
-            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
-              <button onClick={() => setShowConfigPanel(false)} className="px-6 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors">
+            <div className={`flex justify-end gap-3 pt-4 border-t ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
+              <button onClick={() => setShowConfigPanel(false)} className={`px-6 py-3 font-bold rounded-xl transition-colors ${isDarkTheme ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
                 关闭
               </button>
             </div>
@@ -3217,21 +3826,21 @@ export default function App() {
       
       {/* 体验机配置管理弹窗 */}
       {showDemoConfigPanel && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-end md:items-center justify-center p-0 md:p-4">
-          <div className="bg-white rounded-t-[2rem] md:rounded-[2rem] p-6 md:p-8 max-w-2xl w-full max-h-[90vh] md:max-h-[85vh] overflow-y-auto shadow-2xl">
-            <div className="flex justify-between items-center mb-6 border-b border-gray-100 pb-4">
-              <h2 className="text-2xl font-bold text-[#1A1A1A] flex items-center gap-2">
-                <MonitorSmartphone className="text-green-500" size={24} /> 管理体验机配置
+        <div className={`fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 ${isDarkTheme ? 'bg-black/80 backdrop-blur-sm' : 'bg-black/50'}`}>
+          <div className={`rounded-t-[2rem] md:rounded-[2rem] p-6 md:p-8 max-w-2xl w-full max-h-[90vh] md:max-h-[85vh] overflow-y-auto shadow-2xl transition-all ${isDarkTheme ? 'bg-[#1e293b] border border-white/10' : 'bg-white'}`}>
+            <div className={`flex justify-between items-center mb-6 border-b pb-4 ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
+              <h2 className={`text-2xl font-bold flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-[#1A1A1A]'}`}>
+                <MonitorSmartphone className={isDarkTheme ? 'text-green-400' : 'text-green-500'} size={24} /> 管理体验机配置
               </h2>
-              <button onClick={() => setShowDemoConfigPanel(false)} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-                <X size={24} className="text-gray-500" />
+              <button onClick={() => setShowDemoConfigPanel(false)} className={`p-2 rounded-full transition-colors ${isDarkTheme ? 'hover:bg-white/10' : 'hover:bg-gray-100'}`}>
+                <X size={24} className={isDarkTheme ? 'text-white/70' : 'text-gray-500'} />
               </button>
             </div>
             
             {/* 型号管理 */}
             <div className="mb-8">
-              <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <Smartphone size={20} className="text-green-500" /> 型号管理
+              <h3 className={`text-lg font-bold mb-4 flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>
+                <Smartphone size={20} className={isDarkTheme ? 'text-green-400' : 'text-green-500'} /> 型号管理
               </h3>
               <div className="flex gap-2 mb-4">
                 <input
@@ -3239,17 +3848,17 @@ export default function App() {
                   placeholder="输入新型号，如：iPhone 17 Air"
                   value={newDemoModel}
                   onChange={(e) => setNewDemoModel(e.target.value)}
-                  className="flex-1 bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-green-500"
+                  className={`flex-1 rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:border-green-400' : 'bg-[#F8F7F4] border-gray-200 focus:border-green-500'}`}
                   onKeyDown={(e) => e.key === 'Enter' && addDemoModel()}
                 />
-                <button onClick={addDemoModel} className="px-6 py-3 bg-green-500 text-white font-bold rounded-xl hover:bg-green-600 transition-colors">
+                <button onClick={addDemoModel} className={`px-6 py-3 font-bold rounded-xl transition-all ${isDarkTheme ? 'bg-green-500 text-black hover:bg-green-400 shadow-lg shadow-green-500/30' : 'bg-green-500 text-white hover:bg-green-600'}`}>
                   添加
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {sortedDemoModels.map(model => (
-                  <div key={model} className="flex items-center gap-1 bg-green-50 border border-green-100 rounded-full px-4 py-2">
-                    <span className="text-sm font-medium text-green-700">{model}</span>
+                  <div key={model} className={`flex items-center gap-1 rounded-full px-4 py-2 transition-all ${isDarkTheme ? 'bg-green-500/20 border border-green-500/30' : 'bg-green-50 border border-green-100'}`}>
+                    <span className={`text-sm font-medium transition-colors ${isDarkTheme ? 'text-green-400' : 'text-green-700'}`}>{model}</span>
                     <button onClick={() => deleteDemoModel(model)} className="text-red-400 hover:text-red-500 p-1">
                       <X size={14} />
                     </button>
@@ -3260,7 +3869,7 @@ export default function App() {
             
             {/* 颜色管理 */}
             <div className="mb-8">
-              <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <h3 className={`text-lg font-bold mb-4 flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>
                 <div className="w-5 h-5 rounded-full bg-gradient-to-r from-green-300 to-green-500" /> 颜色管理
               </h3>
               <div className="flex gap-2 mb-4">
@@ -3269,17 +3878,17 @@ export default function App() {
                   placeholder="输入新颜色，如：玫瑰金"
                   value={newDemoColor}
                   onChange={(e) => setNewDemoColor(e.target.value)}
-                  className="flex-1 bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-green-500"
+                  className={`flex-1 rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:border-green-400' : 'bg-[#F8F7F4] border-gray-200 focus:border-green-500'}`}
                   onKeyDown={(e) => e.key === 'Enter' && addDemoColor()}
                 />
-                <button onClick={addDemoColor} className="px-6 py-3 bg-green-500 text-white font-bold rounded-xl hover:bg-green-600 transition-colors">
+                <button onClick={addDemoColor} className={`px-6 py-3 font-bold rounded-xl transition-all ${isDarkTheme ? 'bg-green-500 text-black hover:bg-green-400 shadow-lg shadow-green-500/30' : 'bg-green-500 text-white hover:bg-green-600'}`}>
                   添加
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {demoColors.map(color => (
-                  <div key={color} className="flex items-center gap-1 bg-green-50 border border-green-100 rounded-full px-4 py-2">
-                    <span className="text-sm font-medium text-green-700">{color}</span>
+                  <div key={color} className={`flex items-center gap-1 rounded-full px-4 py-2 transition-all ${isDarkTheme ? 'bg-green-500/20 border border-green-500/30' : 'bg-green-50 border border-green-100'}`}>
+                    <span className={`text-sm font-medium transition-colors ${isDarkTheme ? 'text-green-400' : 'text-green-700'}`}>{color}</span>
                     <button onClick={() => deleteDemoColor(color)} className="text-red-400 hover:text-red-500 p-1">
                       <X size={14} />
                     </button>
@@ -3290,8 +3899,8 @@ export default function App() {
             
             {/* 容量管理 */}
             <div className="mb-8">
-              <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-                <Battery size={20} className="text-green-500" /> 容量管理
+              <h3 className={`text-lg font-bold mb-4 flex items-center gap-2 transition-colors ${isDarkTheme ? 'text-white' : 'text-gray-800'}`}>
+                <Battery size={20} className={isDarkTheme ? 'text-green-400' : 'text-green-500'} /> 容量管理
               </h3>
               <div className="flex gap-2 mb-4">
                 <input
@@ -3299,17 +3908,17 @@ export default function App() {
                   placeholder="输入新容量，如：2TB"
                   value={newDemoCapacity}
                   onChange={(e) => setNewDemoCapacity(e.target.value)}
-                  className="flex-1 bg-[#F8F7F4] rounded-xl px-4 py-3 text-sm outline-none border border-gray-200 focus:border-green-500"
+                  className={`flex-1 rounded-xl px-4 py-3 text-sm outline-none border transition-all ${isDarkTheme ? 'bg-white/10 border-white/20 text-white placeholder-white/40 focus:border-green-400' : 'bg-[#F8F7F4] border-gray-200 focus:border-green-500'}`}
                   onKeyDown={(e) => e.key === 'Enter' && addDemoCapacity()}
                 />
-                <button onClick={addDemoCapacity} className="px-6 py-3 bg-green-500 text-white font-bold rounded-xl hover:bg-green-600 transition-colors">
+                <button onClick={addDemoCapacity} className={`px-6 py-3 font-bold rounded-xl transition-all ${isDarkTheme ? 'bg-green-500 text-black hover:bg-green-400 shadow-lg shadow-green-500/30' : 'bg-green-500 text-white hover:bg-green-600'}`}>
                   添加
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {demoCapacities.map(capacity => (
-                  <div key={capacity} className="flex items-center gap-1 bg-green-50 border border-green-100 rounded-full px-4 py-2">
-                    <span className="text-sm font-medium text-green-700">{capacity}</span>
+                  <div key={capacity} className={`flex items-center gap-1 rounded-full px-4 py-2 transition-all ${isDarkTheme ? 'bg-green-500/20 border border-green-500/30' : 'bg-green-50 border border-green-100'}`}>
+                    <span className={`text-sm font-medium transition-colors ${isDarkTheme ? 'text-green-400' : 'text-green-700'}`}>{capacity}</span>
                     <button onClick={() => deleteDemoCapacity(capacity)} className="text-red-400 hover:text-red-500 p-1">
                       <X size={14} />
                     </button>
@@ -3318,8 +3927,8 @@ export default function App() {
               </div>
             </div>
             
-            <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
-              <button onClick={() => setShowDemoConfigPanel(false)} className="px-6 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors">
+            <div className={`flex justify-end gap-3 pt-4 border-t ${isDarkTheme ? 'border-white/10' : 'border-gray-100'}`}>
+              <button onClick={() => setShowDemoConfigPanel(false)} className={`px-6 py-3 font-bold rounded-xl transition-colors ${isDarkTheme ? 'bg-white/10 text-white hover:bg-white/20' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
                 关闭
               </button>
             </div>
@@ -3380,6 +3989,7 @@ export default function App() {
               demoCapacities={demoCapacities}
               sortedDemoModels={sortedDemoModels}
               onOpenConfig={() => setShowDemoConfigPanel(true)}
+              isDarkTheme={isDarkTheme}
             />
           </div>
         </div>

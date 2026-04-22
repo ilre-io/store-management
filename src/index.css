@@ -7,13 +7,129 @@
     Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   line-height: 1.5;
   font-weight: 400;
+  
+  /* 浅色主题变量 */
+  --bg-primary: #EBE9E0;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-nav: #ffffff;
+  --text-primary: #2D2D2D;
+  --text-title: #1A1A1A;
+  --text-muted: #6b7280;
+  --border-color: #f3f4f6;
+  --accent-color: #F6D048;
+  --accent-cyan: #06b6d4;
+  --accent-purple: #8b5cf6;
+  --accent-green: #22c55e;
+  --accent-blue: #3b82f6;
+  --accent-red: #ef4444;
+  --shadow-color: rgba(0, 0, 0, 0.1);
+  --glow-cyan: rgba(6, 182, 212, 0.5);
+  --glow-purple: rgba(139, 92, 246, 0.5);
+  --glow-green: rgba(34, 197, 94, 0.5);
+  --glow-blue: rgba(59, 130, 246, 0.5);
+}
+
+/* 深色主题变量 */
+.dark-theme {
+  --bg-primary: #121921;
+  --bg-card: rgba(255, 255, 255, 0.05);
+  --bg-input: rgba(255, 255, 255, 0.1);
+  --bg-nav: rgba(255, 255, 255, 0.05);
+  --text-primary: #ffffff;
+  --text-title: #ffffff;
+  --text-muted: rgba(255, 255, 255, 0.6);
+  --border-color: rgba(255, 255, 255, 0.1);
+  --accent-color: #06b6d4;
+  --shadow-color: rgba(0, 0, 0, 0.3);
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: #EBE9E0;
+  background-color: var(--bg-primary);
+  transition: background-color 0.5s ease;
+}
+
+/* 深色主题全局样式 */
+.dark-theme .bg-white {
+  background-color: var(--bg-card);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-color);
+}
+
+.dark-theme .text-gray-600,
+.dark-theme .text-gray-700,
+.dark-theme .text-gray-800 {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.dark-theme .text-gray-400,
+.dark-theme .text-gray-500 {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.dark-theme .border-gray-100,
+.dark-theme .border-gray-200 {
+  border-color: var(--border-color);
+}
+
+.dark-theme .bg-gray-50,
+.dark-theme .bg-gray-100 {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.dark-theme .bg-[\#F6D048] {
+  background-color: var(--accent-cyan);
+  box-shadow: 0 4px 15px var(--glow-cyan);
+}
+
+.dark-theme .text-[\#F6D048] {
+  color: var(--accent-cyan);
+}
+
+.dark-theme .hover\:bg-gray-50:hover,
+.dark-theme .hover\:bg-gray-100:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* 霓虹发光效果 */
+.dark-theme .neon-glow-cyan {
+  box-shadow: 0 0 20px var(--glow-cyan), 0 0 40px var(--glow-cyan), 0 0 60px var(--glow-cyan);
+}
+
+.dark-theme .neon-glow-purple {
+  box-shadow: 0 0 20px var(--glow-purple), 0 0 40px var(--glow-purple), 0 0 60px var(--glow-purple);
+}
+
+.dark-theme .neon-glow-green {
+  box-shadow: 0 0 20px var(--glow-green), 0 0 40px var(--glow-green), 0 0 60px var(--glow-green);
+}
+
+.dark-theme .neon-glow-blue {
+  box-shadow: 0 0 20px var(--glow-blue), 0 0 40px var(--glow-blue), 0 0 60px var(--glow-blue);
+}
+
+/* 霓虹文字效果 */
+.dark-theme .neon-text-cyan {
+  color: var(--accent-cyan);
+  text-shadow: 0 0 10px var(--glow-cyan), 0 0 20px var(--glow-cyan);
+}
+
+.dark-theme .neon-text-purple {
+  color: var(--accent-purple);
+  text-shadow: 0 0 10px var(--glow-purple), 0 0 20px var(--glow-purple);
+}
+
+.dark-theme .neon-text-green {
+  color: var(--accent-green);
+  text-shadow: 0 0 10px var(--glow-green), 0 0 20px var(--glow-green);
+}
+
+.dark-theme .neon-text-blue {
+  color: var(--accent-blue);
+  text-shadow: 0 0 10px var(--glow-blue), 0 0 20px var(--glow-blue);
 }
 
 /* Custom scrollbar styles */
