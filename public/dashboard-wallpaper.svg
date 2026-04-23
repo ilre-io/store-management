@@ -1,0 +1,26 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1920" height="1080" fill="#EAE5DC"/>
+  <g filter="url(#blur0)">
+    <circle cx="314" cy="272" r="220" fill="#D9E7FF" fill-opacity="0.95"/>
+    <circle cx="930" cy="196" r="270" fill="#FFF2CF" fill-opacity="0.92"/>
+    <circle cx="1502" cy="272" r="250" fill="#D6F1E2" fill-opacity="0.9"/>
+    <circle cx="1268" cy="700" r="320" fill="#E3D9FF" fill-opacity="0.84"/>
+    <circle cx="466" cy="820" r="280" fill="#FFE0C8" fill-opacity="0.78"/>
+  </g>
+  <g opacity="0.55">
+    <path d="M0 866C270 724 561 684 873 746C1134 798 1483 944 1920 858V1080H0V866Z" fill="white"/>
+    <path d="M0 938C313 790 645 788 995 884C1274 962 1582 1030 1920 980V1080H0V938Z" fill="#F7F1E6"/>
+  </g>
+  <g opacity="0.3">
+    <path d="M1373 0H1450L1027 1080H950L1373 0Z" fill="white"/>
+    <path d="M1514 0H1560L1137 1080H1091L1514 0Z" fill="white"/>
+    <path d="M1655 0H1688L1265 1080H1232L1655 0Z" fill="white"/>
+  </g>
+  <defs>
+    <filter id="blur0" x="-136" y="-254" width="2094" height="1620" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feGaussianBlur stdDeviation="115" result="effect1_foregroundBlur"/>
+    </filter>
+  </defs>
+</svg>
