@@ -10,6 +10,5 @@ export const supabase = createClient(supabaseUrl, supabaseKey)
 export const TABLES = {
   STOCK: 'stock',
   SALES: 'sales',
-  DEMOS: 'demos',
-  STOCK_IN: 'stock_in'
+  DEMOS: 'demos'
 }
